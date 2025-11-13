@@ -1,0 +1,342 @@
+/**
+ * Dark Mode Theme
+ * Applied when data-theme="dark" is set on root element
+ * Uses slate background with orange primary accents
+ */
+
+[data-theme="dark"] {
+  /* Base colors - Slate palette */
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --bg-hover: #475569;
+  
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
+  --text-muted: #64748b;
+  
+  --border-color: #334155;
+  --border-hover: #475569;
+  
+  /* Accent colors - Orange primary */
+  --accent-primary: #ea580c;
+  --accent-primary-hover: #c2410c;
+  --accent-primary-light: #fb923c;
+  --accent-secondary: #334155;
+  --accent-secondary-hover: #475569;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+  
+  /* Component specific */
+  --card-bg: #1e293b;
+  --card-border: #334155;
+  --input-bg: #1e293b;
+  --input-border: #334155;
+  --button-primary-bg: #ea580c;
+  --button-primary-hover: #c2410c;
+  --button-secondary-bg: #334155;
+  --button-secondary-hover: #475569;
+}
+
+/* Global dark mode styles */
+[data-theme="dark"] body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Navigation */
+[data-theme="dark"] .navigation-bar {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .nav-section-btn {
+  color: var(--text-secondary);
+  background-color: transparent;
+}
+
+[data-theme="dark"] .nav-section-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .nav-section-btn.active {
+  background-color: var(--accent-primary);
+  color: white;
+}
+
+/* Cards */
+[data-theme="dark"] .card,
+[data-theme="dark"] .model-card,
+[data-theme="dark"] .preset-card {
+  background-color: var(--card-bg);
+  border-color: var(--card-border);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .card:hover,
+[data-theme="dark"] .model-card:hover {
+  border-color: var(--accent-primary);
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+}
+
+/* Inputs */
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: var(--input-bg);
+  border-color: var(--input-border);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] input:focus,
+[data-theme="dark"] textarea:focus,
+[data-theme="dark"] select:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* Buttons */
+[data-theme="dark"] button {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .btn-primary {
+  background-color: var(--button-primary-bg);
+  color: white;
+}
+
+[data-theme="dark"] .btn-primary:hover {
+  background-color: var(--button-primary-hover);
+}
+
+[data-theme="dark"] .btn-secondary {
+  background-color: var(--button-secondary-bg);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+  background-color: var(--button-secondary-hover);
+}
+
+/* Modals and Overlays */
+[data-theme="dark"] .modal,
+[data-theme="dark"] .overlay {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .modal-header {
+  border-bottom-color: var(--border-color);
+}
+
+[data-theme="dark"] .modal-footer {
+  border-top-color: var(--border-color);
+}
+
+/* Tables */
+[data-theme="dark"] table {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] th {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] td {
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] tr:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Scrollbars */
+[data-theme="dark"] ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--bg-tertiary);
+  border-radius: 6px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--bg-hover);
+}
+
+/* Code blocks */
+[data-theme="dark"] code,
+[data-theme="dark"] pre {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* Tooltips */
+[data-theme="dark"] .tooltip {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+/* Progress bars */
+[data-theme="dark"] .progress-bar {
+  background-color: var(--bg-tertiary);
+}
+
+[data-theme="dark"] .progress-fill {
+  background-color: var(--accent-primary);
+}
+
+/* Badges */
+[data-theme="dark"] .badge {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .badge-success {
+  background-color: rgba(16, 185, 129, 0.2);
+  color: var(--accent-success);
+}
+
+[data-theme="dark"] .badge-warning {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: var(--accent-warning);
+}
+
+[data-theme="dark"] .badge-error {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: var(--accent-error);
+}
+
+/* Alerts */
+[data-theme="dark"] .alert {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .alert-info {
+  background-color: rgba(59, 130, 246, 0.1);
+  border-color: var(--accent-primary);
+}
+
+[data-theme="dark"] .alert-success {
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: var(--accent-success);
+}
+
+[data-theme="dark"] .alert-warning {
+  background-color: rgba(245, 158, 11, 0.1);
+  border-color: var(--accent-warning);
+}
+
+[data-theme="dark"] .alert-error {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: var(--accent-error);
+}
+
+/* Workflow Editor (ReactFlow) */
+[data-theme="dark"] .react-flow {
+  background-color: var(--bg-primary);
+}
+
+[data-theme="dark"] .react-flow__node {
+  background-color: var(--card-bg);
+  border-color: var(--card-border);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .react-flow__node:hover {
+  border-color: var(--accent-primary);
+}
+
+[data-theme="dark"] .react-flow__node.selected {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.5);
+}
+
+[data-theme="dark"] .react-flow__edge-path {
+  stroke: var(--border-color);
+}
+
+[data-theme="dark"] .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--accent-primary);
+}
+
+[data-theme="dark"] .react-flow__controls {
+  background-color: var(--card-bg);
+  border-color: var(--card-border);
+}
+
+[data-theme="dark"] .react-flow__controls button {
+  background-color: var(--button-bg);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .react-flow__controls button:hover {
+  background-color: var(--button-hover);
+}
+
+/* Specific component overrides */
+[data-theme="dark"] .bg-white {
+  background-color: var(--bg-secondary) !important;
+}
+
+[data-theme="dark"] .bg-gray-50 {
+  background-color: var(--bg-tertiary) !important;
+}
+
+[data-theme="dark"] .bg-gray-100 {
+  background-color: var(--bg-hover) !important;
+}
+
+[data-theme="dark"] .text-gray-900 {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .text-gray-700 {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme="dark"] .text-gray-600 {
+  color: var(--text-tertiary) !important;
+}
+
+[data-theme="dark"] .text-gray-500 {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .border-gray-200 {
+  border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .border-gray-300 {
+  border-color: var(--border-hover) !important;
+}
+
+/* Gradient overrides for dark mode */
+[data-theme="dark"] .bg-gradient-to-r {
+  background: linear-gradient(to right, #ea580c, #fb923c) !important;
+}
+
+[data-theme="dark"] .bg-gradient-to-br {
+  background: linear-gradient(to bottom right, #ea580c, #fb923c) !important;
+}

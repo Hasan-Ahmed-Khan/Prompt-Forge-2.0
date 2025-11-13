@@ -1,0 +1,88 @@
+{
+  "name": "Inpainting (Basic)",
+  "description": "Basic inpainting workflow to fill masked areas of an image",
+  "category": "inpainting",
+  "tags": ["inpainting", "mask", "fill", "basic"],
+  "workflow": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": ""
+      }
+    },
+    "2": {
+      "class_type": "MaskFromImage",
+      "inputs": {
+        "image": ["1", 0],
+        "method": "alpha",
+        "threshold": 0.5,
+        "invert": false
+      }
+    },
+    "3": {
+      "class_type": "InpaintPreprocessor",
+      "inputs": {
+        "image": ["1", 0],
+        "mask": ["2", 0],
+        "grow_mask": 6,
+        "blur_mask": 6
+      }
+    },
+    "4": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "sd_xl_base_1.0.safetensors"
+      }
+    },
+    "5": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "high quality, detailed, seamless",
+        "clip": ["4", 1]
+      }
+    },
+    "6": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "low quality, blurry, seams, artifacts",
+        "clip": ["4", 1]
+      }
+    },
+    "7": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": ["3", 0],
+        "vae": ["4", 2]
+      }
+    },
+    "8": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 42,
+        "steps": 30,
+        "cfg": 8.0,
+        "sampler_name": "dpm_2",
+        "scheduler": "karras",
+        "denoise": 1.0,
+        "model": ["4", 0],
+        "positive": ["5", 0],
+        "negative": ["6", 0],
+        "latent_image": ["7", 0]
+      }
+    },
+    "9": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["8", 0],
+        "vae": ["4", 2]
+      }
+    },
+    "10": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "inpaint",
+        "images": ["9", 0]
+      }
+    }
+  }
+}

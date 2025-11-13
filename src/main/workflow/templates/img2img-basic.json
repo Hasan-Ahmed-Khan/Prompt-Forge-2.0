@@ -1,0 +1,80 @@
+{
+  "name": "Image to Image (Basic)",
+  "description": "Basic img2img workflow using an input image as starting point",
+  "category": "img2img",
+  "tags": ["img2img", "image-to-image", "basic"],
+  "workflow": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": ""
+      }
+    },
+    "2": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "sd_xl_base_1.0.safetensors"
+      }
+    },
+    "3": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "high quality, detailed",
+        "clip": ["2", 1]
+      }
+    },
+    "4": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "low quality, blurry, distorted",
+        "clip": ["2", 1]
+      }
+    },
+    "5": {
+      "class_type": "ImagePreprocessor",
+      "inputs": {
+        "image": ["1", 0],
+        "target_width": 1024,
+        "target_height": 1024,
+        "resize_mode": "fit",
+        "normalize": true
+      }
+    },
+    "6": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": ["5", 0],
+        "vae": ["2", 2]
+      }
+    },
+    "7": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 42,
+        "steps": 20,
+        "cfg": 7.0,
+        "sampler_name": "euler_a",
+        "scheduler": "normal",
+        "denoise": 0.75,
+        "model": ["2", 0],
+        "positive": ["3", 0],
+        "negative": ["4", 0],
+        "latent_image": ["6", 0]
+      }
+    },
+    "8": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["7", 0],
+        "vae": ["2", 2]
+      }
+    },
+    "9": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "img2img",
+        "images": ["8", 0]
+      }
+    }
+  }
+}

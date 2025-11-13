@@ -1,0 +1,167 @@
+# PromptForge Python Requirements
+# Install with: pip install -r requirements.txt
+
+# ============================================================================
+# CORE DEPENDENCIES (Required)
+# ============================================================================
+
+# PyTorch - Deep Learning Framework
+# Choose ONE of the following based on your system:
+
+# Option 1: CPU Only (Works on any system, slower)
+# torch>=2.0.0
+# torchvision>=0.15.0
+# torchaudio>=2.0.0
+
+# Option 2: CUDA 11.8 (For NVIDIA GPUs)
+# Install with: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+
+# Option 3: CUDA 12.1 (For newer NVIDIA GPUs)
+# Install with: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# For now, we'll use CPU version as default (uncomment if needed)
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# ============================================================================
+# COMFYUI CORE DEPENDENCIES
+# ============================================================================
+
+# ComfyUI Frontend and Workflow
+comfyui-frontend-package==1.27.7
+comfyui-workflow-templates==0.1.91
+comfyui-embedded-docs==0.2.6
+
+# Numerical Computing
+numpy>=1.25.0
+scipy>=1.10.0
+
+# Deep Learning Utilities
+einops>=0.6.0
+torchsde>=0.2.5
+
+# Transformers and NLP
+transformers>=4.37.2
+tokenizers>=0.13.3
+sentencepiece>=0.1.99
+
+# Model Loading and Safety
+safetensors>=0.4.2
+
+# Image Processing
+Pillow>=10.0.0
+
+# Networking
+aiohttp>=3.11.8
+yarl>=1.18.0
+
+# Configuration
+pyyaml>=6.0
+
+# Progress and System
+tqdm>=4.65.0
+psutil>=5.9.0
+
+# Database (for workflow history)
+alembic>=1.12.0
+SQLAlchemy>=2.0.0
+
+# Video Processing
+av>=14.2.0
+
+# ============================================================================
+# OPTIONAL DEPENDENCIES (Recommended)
+# ============================================================================
+
+# Advanced Image Processing
+kornia>=0.7.1
+
+# Model Architecture Support
+spandrel>=0.3.0
+
+# Data Validation
+pydantic>=2.0.0,<3.0.0
+pydantic-settings>=2.0.0,<3.0.0
+
+# ============================================================================
+# ADDITIONAL UTILITIES (Optional)
+# ============================================================================
+
+# OpenCV for advanced image/video processing
+# opencv-python>=4.8.0
+
+# Matplotlib for visualization
+# matplotlib>=3.7.0
+
+# Requests for API calls
+# requests>=2.31.0
+
+# ============================================================================
+# DEVELOPMENT DEPENDENCIES (Optional)
+# ============================================================================
+
+# Testing
+# pytest>=7.4.0
+# pytest-asyncio>=0.21.0
+
+# Code Quality
+# black>=23.0.0
+# flake8>=6.0.0
+# mypy>=1.5.0
+
+# ============================================================================
+# INSTALLATION INSTRUCTIONS
+# ============================================================================
+
+# Quick Install (CPU):
+# pip install -r requirements.txt
+
+# With CUDA 11.8:
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+# pip install -r requirements.txt
+
+# With CUDA 12.1:
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+# pip install -r requirements.txt
+
+# Verify Installation:
+# python -c "import torch; print('PyTorch:', torch.__version__); print('CUDA:', torch.cuda.is_available())"
+
+# ============================================================================
+# TROUBLESHOOTING
+# ============================================================================
+
+# If you get "No module named 'torch'":
+# pip install torch torchvision torchaudio
+
+# If you get CUDA errors:
+# Install CPU version: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# If you get import errors:
+# pip install --upgrade -r requirements.txt
+
+# If you get version conflicts:
+# pip install --force-reinstall -r requirements.txt
+
+# ============================================================================
+# SYSTEM REQUIREMENTS
+# ============================================================================
+
+# Python: 3.8, 3.9, 3.10, or 3.11 (3.12+ not fully tested)
+# RAM: 8GB minimum, 16GB+ recommended
+# Disk Space: 10GB minimum (more for models)
+# GPU: Optional but recommended (NVIDIA with CUDA support)
+
+# ============================================================================
+# NOTES
+# ============================================================================
+
+# - This file includes all dependencies for PromptForge and ComfyUI
+# - PyTorch is the largest dependency (~2-4GB)
+# - Some dependencies may take time to install
+# - CUDA versions require compatible NVIDIA drivers
+# - CPU version works on any system but is slower
+# - For production, consider using a virtual environment
+
+# ============================================================================

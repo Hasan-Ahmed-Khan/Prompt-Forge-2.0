@@ -1,0 +1,13 @@
+{
+  "queue": [],
+  "stats": {
+    "totalQueued": 4,
+    "totalCompleted": 0,
+    "totalFailed": 0,
+    "totalCancelled": 1,
+    "averageExecutionTime": 0,
+    "totalExecutionTime": 0
+  },
+  "timestamp": 1759917770253,
+  "version": "1.0"
+}

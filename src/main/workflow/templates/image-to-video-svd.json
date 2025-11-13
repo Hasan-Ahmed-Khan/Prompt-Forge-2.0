@@ -1,0 +1,166 @@
+{
+  "id": "image-to-video-svd",
+  "name": "Image to Video (SVD)",
+  "description": "Generate video from image using Stable Video Diffusion",
+  "version": "1.0.0",
+  "nodes": {
+    "1": {
+      "id": "1",
+      "type": "LoadImage",
+      "pos": [100, 100],
+      "size": [300, 150],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": {
+        "image_path": ""
+      },
+      "outputs": {
+        "image": {
+          "type": "IMAGE",
+          "connections": []
+        },
+        "mask": {
+          "type": "MASK",
+          "connections": []
+        }
+      },
+      "properties": {},
+      "widgets_values": [],
+      "title": "Load Image"
+    },
+    "2": {
+      "id": "2",
+      "type": "LoadSVDModel",
+      "pos": [100, 300],
+      "size": [300, 100],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": {
+        "model_path": "stabilityai/stable-video-diffusion-img2vid"
+      },
+      "outputs": {
+        "pipeline": {
+          "type": "SVD_PIPELINE",
+          "connections": []
+        }
+      },
+      "properties": {},
+      "widgets_values": [],
+      "title": "Load SVD Model"
+    },
+    "3": {
+      "id": "3",
+      "type": "SVDGenerate",
+      "pos": [500, 100],
+      "size": [350, 350],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": {
+        "pipeline": null,
+        "image": null,
+        "num_frames": 25,
+        "num_inference_steps": 25,
+        "fps": 7,
+        "motion_bucket_id": 127,
+        "noise_aug_strength": 0.02,
+        "decode_chunk_size": 8,
+        "seed": -1
+      },
+      "outputs": {
+        "video": {
+          "type": "VIDEO",
+          "connections": []
+        }
+      },
+      "properties": {},
+      "widgets_values": [],
+      "title": "SVD Generate"
+    },
+    "4": {
+      "id": "4",
+      "type": "PreviewVideo",
+      "pos": [950, 100],
+      "size": [200, 100],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": {
+        "video": null
+      },
+      "outputs": {},
+      "properties": {},
+      "widgets_values": [],
+      "title": "Preview Video"
+    },
+    "5": {
+      "id": "5",
+      "type": "SaveVideo",
+      "pos": [950, 250],
+      "size": [250, 100],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": {
+        "video": null,
+        "filename_prefix": "svd"
+      },
+      "outputs": {},
+      "properties": {},
+      "widgets_values": [],
+      "title": "Save Video"
+    }
+  },
+  "connections": [
+    {
+      "id": 1,
+      "origin_id": "1",
+      "origin_slot": 0,
+      "target_id": "3",
+      "target_slot": 1,
+      "type": "IMAGE"
+    },
+    {
+      "id": 2,
+      "origin_id": "2",
+      "origin_slot": 0,
+      "target_id": "3",
+      "target_slot": 0,
+      "type": "SVD_PIPELINE"
+    },
+    {
+      "id": 3,
+      "origin_id": "3",
+      "origin_slot": 0,
+      "target_id": "4",
+      "target_slot": 0,
+      "type": "VIDEO"
+    },
+    {
+      "id": 4,
+      "origin_id": "3",
+      "origin_slot": 0,
+      "target_id": "5",
+      "target_slot": 0,
+      "type": "VIDEO"
+    }
+  ],
+  "metadata": {
+    "title": "Image to Video (SVD)",
+    "description": "Generate video from image using Stable Video Diffusion",
+    "author": "PromptForge",
+    "version": "1.0.0",
+    "created": "2025-01-04T00:00:00.000Z",
+    "modified": "2025-01-04T00:00:00.000Z",
+    "tags": ["video", "image-to-video", "svd", "stable-video-diffusion"],
+    "category": "video"
+  },
+  "extra": {
+    "ds": {
+      "scale": 1.0,
+      "offset": [0, 0]
+    }
+  }
+}

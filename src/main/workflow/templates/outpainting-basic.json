@@ -1,0 +1,81 @@
+{
+  "name": "Outpainting (Basic)",
+  "description": "Basic outpainting workflow to extend image beyond its borders",
+  "category": "outpainting",
+  "tags": ["outpainting", "extend", "expand", "basic"],
+  "workflow": {
+    "1": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": ""
+      }
+    },
+    "2": {
+      "class_type": "OutpaintPreprocessor",
+      "inputs": {
+        "image": ["1", 0],
+        "left": 256,
+        "right": 256,
+        "top": 256,
+        "bottom": 256,
+        "feather": 40
+      }
+    },
+    "3": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "sd_xl_base_1.0.safetensors"
+      }
+    },
+    "4": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "seamless extension, natural continuation, high quality",
+        "clip": ["3", 1]
+      }
+    },
+    "5": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "seams, borders, artifacts, low quality",
+        "clip": ["3", 1]
+      }
+    },
+    "6": {
+      "class_type": "VAEEncode",
+      "inputs": {
+        "pixels": ["2", 0],
+        "vae": ["3", 2]
+      }
+    },
+    "7": {
+      "class_type": "KSampler",
+      "inputs": {
+        "seed": 42,
+        "steps": 30,
+        "cfg": 7.5,
+        "sampler_name": "dpm_2",
+        "scheduler": "karras",
+        "denoise": 0.95,
+        "model": ["3", 0],
+        "positive": ["4", 0],
+        "negative": ["5", 0],
+        "latent_image": ["6", 0]
+      }
+    },
+    "8": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": ["7", 0],
+        "vae": ["3", 2]
+      }
+    },
+    "9": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "outpaint",
+        "images": ["8", 0]
+      }
+    }
+  }
+}

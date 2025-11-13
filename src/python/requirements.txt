@@ -1,0 +1,27 @@
+# Core ML dependencies
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Diffusion models
+diffusers>=0.21.0
+transformers>=4.30.0
+accelerate>=0.20.0
+
+# Image processing
+pillow>=10.0.0
+opencv-python>=4.8.0
+
+# Vision models
+clip-interrogator>=0.6.0
+sentence-transformers>=2.2.0
+
+# ControlNet
+controlnet-aux>=0.0.6
+
+# Utilities
+numpy>=1.24.0
+safetensors>=0.3.0
+
+# Video generation
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.9

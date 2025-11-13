@@ -137,3 +137,161 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# PromptForge specific
+build/
+models/
+workflows/
+output/
+cache/
+logs/
+chats/
+backups/
+temp/
+tmp/
+
+# Electron build output
+dist/
+out/
+release/
+*.dmg
+*.exe
+*.AppImage
+*.deb
+*.rpm
+
+# User data and settings
+userData/
+*.db
+*.sqlite
+*.sqlite3
+
+# API Keys and secrets (extra safety)
+**/api-keys.json
+**/secrets.json
+**/.env.local
+**/.env.production
+
+# Test files
+test-*.js
+*-test.js
+*.test.local.js
+
+# Documentation builds
+docs/build/
+docs/.vitepress/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# ComfyUI specific
+ComfyUI-master/models/
+ComfyUI-master/output/
+ComfyUI-master/input/
+ComfyUI-master/custom_nodes/
+ComfyUI-master/temp/
+
+# Model files (large files)
+*.ckpt
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.gguf
+*.onnx
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# IDE specific
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Mac
+.AppleDouble
+.LSOverride
+
+# Windows
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+*~.nib
+*.swp
+*.swo
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Large media files (optional - uncomment if needed)
+# *.mp4
+# *.avi
+# *.mov
+# *.mkv
+# *.webm
+# *.mp3
+# *.wav
+# *.flac
+
+# Generated documentation
+COMPLETE_INTEGRATION_SUMMARY.md
+FIXES_APPLIED.md
+*_SUMMARY.md
+*_FIX.md
+CHAT_*.md
+MODEL_*.md
+OLLAMA_*.md
+RESPONSE_*.md
+TEXT_*.md
+DUPLICATE_*.md
+LOCAL_*.md
+MULTI_*.md

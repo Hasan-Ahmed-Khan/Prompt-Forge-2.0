@@ -1,0 +1,135 @@
+{
+  "id": "text-to-video-animatediff",
+  "name": "Text to Video (AnimateDiff)",
+  "description": "Generate video from text prompt using AnimateDiff",
+  "version": "1.0.0",
+  "nodes": {
+    "1": {
+      "id": "1",
+      "type": "LoadAnimateDiffModel",
+      "pos": [100, 100],
+      "size": [300, 100],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": {
+        "model_path": "runwayml/stable-diffusion-v1-5",
+        "motion_module_path": ""
+      },
+      "outputs": {
+        "pipeline": {
+          "type": "ANIMATEDIFF_PIPELINE",
+          "connections": []
+        }
+      },
+      "properties": {},
+      "widgets_values": [],
+      "title": "Load AnimateDiff Model"
+    },
+    "2": {
+      "id": "2",
+      "type": "AnimateDiffGenerate",
+      "pos": [500, 100],
+      "size": [350, 400],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": {
+        "pipeline": null,
+        "prompt": "a cat walking in a garden, high quality, detailed",
+        "negative_prompt": "blurry, low quality, distorted",
+        "num_frames": 16,
+        "num_inference_steps": 25,
+        "guidance_scale": 7.5,
+        "width": 512,
+        "height": 512,
+        "fps": 8,
+        "seed": -1
+      },
+      "outputs": {
+        "video": {
+          "type": "VIDEO",
+          "connections": []
+        }
+      },
+      "properties": {},
+      "widgets_values": [],
+      "title": "AnimateDiff Generate"
+    },
+    "3": {
+      "id": "3",
+      "type": "PreviewVideo",
+      "pos": [950, 100],
+      "size": [200, 100],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": {
+        "video": null
+      },
+      "outputs": {},
+      "properties": {},
+      "widgets_values": [],
+      "title": "Preview Video"
+    },
+    "4": {
+      "id": "4",
+      "type": "SaveVideo",
+      "pos": [950, 250],
+      "size": [250, 100],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": {
+        "video": null,
+        "filename_prefix": "animatediff"
+      },
+      "outputs": {},
+      "properties": {},
+      "widgets_values": [],
+      "title": "Save Video"
+    }
+  },
+  "connections": [
+    {
+      "id": 1,
+      "origin_id": "1",
+      "origin_slot": 0,
+      "target_id": "2",
+      "target_slot": 0,
+      "type": "ANIMATEDIFF_PIPELINE"
+    },
+    {
+      "id": 2,
+      "origin_id": "2",
+      "origin_slot": 0,
+      "target_id": "3",
+      "target_slot": 0,
+      "type": "VIDEO"
+    },
+    {
+      "id": 3,
+      "origin_id": "2",
+      "origin_slot": 0,
+      "target_id": "4",
+      "target_slot": 0,
+      "type": "VIDEO"
+    }
+  ],
+  "metadata": {
+    "title": "Text to Video (AnimateDiff)",
+    "description": "Generate video from text prompt using AnimateDiff",
+    "author": "PromptForge",
+    "version": "1.0.0",
+    "created": "2025-01-04T00:00:00.000Z",
+    "modified": "2025-01-04T00:00:00.000Z",
+    "tags": ["video", "text-to-video", "animatediff"],
+    "category": "video"
+  },
+  "extra": {
+    "ds": {
+      "scale": 1.0,
+      "offset": [0, 0]
+    }
+  }
+}
