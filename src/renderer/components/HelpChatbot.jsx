@@ -40,19 +40,20 @@ const HelpChatbot = ({ isOpen, onClose }) => {
     try {
       // Load already-configured local models from settings (no installation here)
       const localModels = await window.electron.invoke('get-configured-llm-models');
-      
-      // Load API models configuration - Updated October 2025
+
+      // Load API models configuration - Updated November 2025
       const apiModels = [
         { id: 'gpt-5-instant', name: 'GPT-5 Instant', provider: 'openai' },
         { id: 'gpt-4o-mini', name: 'GPT-4o Mini', provider: 'openai' },
-        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', provider: 'google' },
-        { id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', provider: 'google' },
+        { id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro Preview', provider: 'google' },
+        { id: 'gemini-3-flash-preview', name: 'Gemini 3 Flash Preview', provider: 'google' },
+        { id: 'claude-3-5-opus', name: 'Claude 3.5 Opus', provider: 'anthropic' },
         { id: 'claude-3-5-haiku-20241022', name: 'Claude 3.5 Haiku', provider: 'anthropic' },
         { id: 'command-r-08-2024', name: 'Command R (Aug 2024)', provider: 'cohere' },
       ];
 
       setAvailableModels({ local: localModels || [], api: apiModels });
-      
+
       // Set default model
       if (localModels && localModels.length > 0) {
         setCurrentModel(localModels[0]);
@@ -66,7 +67,7 @@ const HelpChatbot = ({ isOpen, onClose }) => {
       // Fallback to API models if local models fail
       const apiModels = [
         { id: 'gpt-4o-mini', name: 'GPT-4o Mini', provider: 'openai' },
-        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', provider: 'google' },
+        { id: 'gemini-3.0-flash-exp', name: 'Gemini 3.0 Flash Exp', provider: 'google' },
       ];
       setAvailableModels({ local: [], api: apiModels });
       setCurrentModel(apiModels[0]);
@@ -119,7 +120,7 @@ What would you like help with?`,
     try {
       // Get app context
       const context = await getAppContext();
-      
+
       // Build contextual prompt
       const prompt = buildContextualPrompt(inputValue, context);
 
@@ -146,14 +147,14 @@ What would you like help with?`,
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Failed to generate response:', error);
-      
+
       const errorMessage = {
         id: Date.now() + 1,
         role: 'assistant',
         content: 'Sorry, I encountered an error. Please try again or check your model configuration.',
         timestamp: new Date(),
       };
-      
+
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
@@ -433,14 +434,13 @@ What would you like help with?`,
             className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[85%] rounded-lg p-3 ${
-                message.role === 'user'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-800 text-gray-100'
-              }`}
+              className={`max-w-[85%] rounded-lg p-3 ${message.role === 'user'
+                ? 'bg-blue-600 text-white'
+                : 'bg-gray-800 text-gray-100'
+                }`}
             >
               <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-              
+
               {/* Suggestions */}
               {message.suggestions && message.suggestions.length > 0 && (
                 <div className="mt-3 space-y-2">
@@ -455,7 +455,7 @@ What would you like help with?`,
                   ))}
                 </div>
               )}
-              
+
               {/* Related Features */}
               {message.relatedFeatures && message.relatedFeatures.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-gray-700">
@@ -477,7 +477,7 @@ What would you like help with?`,
                   </div>
                 </div>
               )}
-              
+
               <p className="text-xs text-gray-400 mt-2">
                 {message.timestamp.toLocaleTimeString()}
               </p>
@@ -492,7 +492,7 @@ What would you like help with?`,
             </div>
           </div>
         ))}
-        
+
         {isLoading && (
           <div className="flex justify-start">
             <div className="bg-gray-800 rounded-lg p-3">
@@ -504,7 +504,7 @@ What would you like help with?`,
             </div>
           </div>
         )}
-        
+
         <div ref={messagesEndRef} />
       </div>
 

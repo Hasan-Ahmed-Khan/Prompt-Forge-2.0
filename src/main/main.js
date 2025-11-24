@@ -25,13 +25,15 @@ const setupManager = require('./setupManager');
 const PresetManager = require('./presets/PresetManager');
 const SecurityService = require('./security/SecurityService');
 const ChatManager = require('./services/ChatManager');
-const ModelManagementHandlers = require('./ipc/modelManagementHandlers');
 const ModelManagerHandlers = require('./ipc/modelManagerHandlers');
 const OllamaHandlers = require('./ipc/ollamaHandlers');
 const { registerUpdateHandlers } = require('./ipc/updateHandlers');
 const { getInstance: getNodesIntegration } = require('./integration/nodesIntegration');
 const advancedWorkflowHandlers = require('./ipc/advancedWorkflowHandlers');
 const WorkflowHandlers = require('./ipc/workflowHandlers');
+const apiClientFactory = require('./api/ApiClientFactory');
+const OllamaFallbackHandler = require('./llm/OllamaFallbackHandler');
+const axios = require('axios');
 
 let mainWindow;
 let expressApp;
@@ -57,28 +59,28 @@ let databaseManager;
 let presetManager;
 let securityService;
 let chatManager;
-let modelManagementHandlers;
 let modelManagerHandlers;
 let ollamaHandlers;
 let nodesIntegration;
 let workflowHandlers;
+let ollamaFallbackHandler;
 
 // Express server for backend API
 function createExpressServer() {
   expressApp = express();
   expressApp.use(express.json());
-  
+
   // Enable CORS for renderer process
   expressApp.use((req, res, next) => {
     res.header('Access-Control-Allow-Origin', '*');
     res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    
+
     // Handle preflight requests
     if (req.method === 'OPTIONS') {
       return res.sendStatus(200);
     }
-    
+
     next();
   });
 
@@ -91,7 +93,7 @@ function createExpressServer() {
   expressApp.post('/prompt', async (req, res) => {
     try {
       const { prompt, client_id, extra_data, front } = req.body;
-      
+
       // Validate workflow
       const validation = workflowValidator.validate(prompt);
       if (!validation.valid) {
@@ -181,8 +183,8 @@ function createExpressServer() {
     try {
       const position = workflowQueue.getQueuePosition(req.params.prompt_id);
       const waitTime = workflowQueue.getEstimatedWaitTime(req.params.prompt_id);
-      res.json({ 
-        position, 
+      res.json({
+        position,
         estimated_wait_time: waitTime,
         in_queue: position !== -1,
       });
@@ -204,15 +206,15 @@ function createExpressServer() {
   expressApp.post('/queue/config', (req, res) => {
     try {
       const { max_concurrent, priority_scheduling } = req.body;
-      
+
       if (max_concurrent !== undefined) {
         workflowQueue.setMaxConcurrentExecutions(max_concurrent);
       }
-      
+
       if (priority_scheduling !== undefined) {
         workflowQueue.setPriorityScheduling(priority_scheduling);
       }
-      
+
       res.json({ success: true, status: workflowQueue.getStatus() });
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -252,7 +254,7 @@ function createExpressServer() {
     try {
       const metadata = nodeRegistry.getAllNodeMetadata();
       const objectInfo = {};
-      
+
       for (const node of metadata) {
         objectInfo[node.name] = {
           input: node.inputTypes,
@@ -265,7 +267,7 @@ function createExpressServer() {
           output_node: node.outputNode,
         };
       }
-      
+
       res.json(objectInfo);
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -769,9 +771,9 @@ function createExpressServer() {
   expressApp.get('/api/search/civitai', async (req, res) => {
     try {
       const { query, types, limit } = req.query;
-      const results = await modelDownloader.searchCivitAI(query, { 
+      const results = await modelDownloader.searchCivitAI(query, {
         types: types ? types.split(',') : ['Checkpoint'],
-        limit: parseInt(limit) || 20 
+        limit: parseInt(limit) || 20
       });
       res.json({ success: true, results });
     } catch (error) {
@@ -878,34 +880,33 @@ function createExpressServer() {
   expressApp.post('/api/generate/text', async (req, res) => {
     try {
       const { model, prompt, options = {} } = req.body;
-      
+
       console.log('[Text Generation] Request:', { model, prompt: prompt?.substring(0, 50) });
-      
+
       if (!model || !prompt) {
-        return res.status(400).json({ 
-          success: false, 
-          error: 'Model and prompt are required' 
-        });
-      }
-      
-      // Check if security service is initialized
-      if (!securityService) {
-        console.error('[Text Generation] Security service not initialized');
-        return res.status(500).json({ 
-          success: false, 
-          error: 'Security service not initialized. Please restart the application.' 
+        return res.status(400).json({
+          success: false,
+          error: 'Model and prompt are required'
         });
       }
 
-      // Check if it's an Ollama model
+      // Check if security service is initialized
+      if (!securityService) {
+        console.error('[Text Generation] Security service not initialized');
+        return res.status(500).json({
+          success: false,
+          error: 'Security service not initialized. Please restart the application.'
+        });
+      }
+
+      // Handle Ollama models
       if (model.startsWith('ollama-')) {
         const modelName = model.replace('ollama-', '');
-        const axios = require('axios');
-        
+
         const requestData = {
           model: modelName,
           prompt: prompt,
-          stream: true, // Enable streaming
+          stream: true,
           options: {
             temperature: options.temperature || 0.7,
             top_p: options.top_p || 0.9,
@@ -914,25 +915,22 @@ function createExpressServer() {
           }
         };
 
-        // Set headers for Server-Sent Events
         res.setHeader('Content-Type', 'text/event-stream');
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
 
-        // Stream from Ollama
         const ollamaResponse = await axios.post('http://127.0.0.1:11434/api/generate', requestData, {
           responseType: 'stream'
         });
 
         ollamaResponse.data.on('data', (chunk) => {
           const lines = chunk.toString().split('\n').filter(line => line.trim());
-          
+
           for (const line of lines) {
             try {
               const data = JSON.parse(line);
-              // Send each token to the client
               res.write(`data: ${JSON.stringify(data)}\n\n`);
-              
+
               if (data.done) {
                 res.end();
               }
@@ -948,174 +946,51 @@ function createExpressServer() {
           res.end();
         });
 
-      } else if (model.startsWith('gemini-')) {
-        // Google Gemini models
-        const { GeminiClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('gemini');
-        
-        console.log('[Text Generation] Gemini API key:', apiKey ? 'Found' : 'Not found');
-        
-        if (!apiKey) {
-          return res.status(401).json({ 
-            success: false, 
-            error: 'Gemini API key not configured' 
-          });
-        }
+        return;
+      }
 
-        const geminiClient = new GeminiClient({ apiKey });
-        
+      // Handle API-based models (Gemini, OpenAI, Claude, Cohere) using factory
+      try {
+        const client = await apiClientFactory.getClientForModel(model);
+
         res.setHeader('Content-Type', 'text/event-stream');
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
 
-        try {
-          await geminiClient.generateStream(prompt, {
-            model: model,
-            temperature: options.temperature,
-            maxTokens: options.max_tokens,
-            topP: options.top_p,
-            topK: options.top_k
-          }, (token) => {
-            res.write(`data: ${JSON.stringify({ response: token })}\n\n`);
-          });
-          
-          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-          res.end();
-        } catch (error) {
-          res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-          res.end();
-        }
-
-      } else if (model.startsWith('gpt-') || model.startsWith('o1')) {
-        // OpenAI models
-        const { OpenAIClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('openai');
-        
-        console.log('[Text Generation] OpenAI API key:', apiKey ? 'Found' : 'Not found');
-        
-        if (!apiKey) {
-          return res.status(401).json({ 
-            success: false, 
-            error: 'OpenAI API key not configured' 
-          });
-        }
-
-        const openaiClient = new OpenAIClient({ apiKey });
-        
-        res.setHeader('Content-Type', 'text/event-stream');
-        res.setHeader('Cache-Control', 'no-cache');
-        res.setHeader('Connection', 'keep-alive');
-
-        try {
-          await openaiClient.generateStream(prompt, {
-            model: model,
-            temperature: options.temperature,
-            maxTokens: options.max_tokens,
-            topP: options.top_p
-          }, (token) => {
-            res.write(`data: ${JSON.stringify({ response: token })}\n\n`);
-          });
-          
-          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-          res.end();
-        } catch (error) {
-          res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-          res.end();
-        }
-
-      } else if (model.startsWith('claude-')) {
-        // Anthropic Claude models
-        const { ClaudeClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('anthropic');
-        
-        console.log('[Text Generation] Claude API key:', apiKey ? 'Found' : 'Not found');
-        
-        if (!apiKey) {
-          return res.status(401).json({ 
-            success: false, 
-            error: 'Anthropic API key not configured' 
-          });
-        }
-
-        const claudeClient = new ClaudeClient({ apiKey });
-        
-        res.setHeader('Content-Type', 'text/event-stream');
-        res.setHeader('Cache-Control', 'no-cache');
-        res.setHeader('Connection', 'keep-alive');
-
-        try {
-          await claudeClient.generateStream(prompt, {
-            model: model,
-            temperature: options.temperature,
-            maxTokens: options.max_tokens,
-            topP: options.top_p
-          }, (token) => {
-            res.write(`data: ${JSON.stringify({ response: token })}\n\n`);
-          });
-          
-          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-          res.end();
-        } catch (error) {
-          res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-          res.end();
-        }
-
-      } else if (model.startsWith('command-')) {
-        // Cohere models
-        const { CohereClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('cohere');
-        
-        console.log('[Text Generation] Cohere API key:', apiKey ? 'Found' : 'Not found');
-        
-        if (!apiKey) {
-          return res.status(401).json({ 
-            success: false, 
-            error: 'Cohere API key not configured' 
-          });
-        }
-
-        const cohereClient = new CohereClient({ apiKey });
-        
-        res.setHeader('Content-Type', 'text/event-stream');
-        res.setHeader('Cache-Control', 'no-cache');
-        res.setHeader('Connection', 'keep-alive');
-
-        try {
-          await cohereClient.generateStream(prompt, {
-            model: model,
-            temperature: options.temperature,
-            maxTokens: options.max_tokens,
-            topP: options.top_p,
-            topK: options.top_k
-          }, (token) => {
-            res.write(`data: ${JSON.stringify({ response: token })}\n\n`);
-          });
-          
-          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-          res.end();
-        } catch (error) {
-          res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-          res.end();
-        }
-
-      } else {
-        // Unknown model provider
-        res.status(400).json({ 
-          success: false, 
-          error: `Unsupported model: ${model}. Please use Ollama, OpenAI, Gemini, Claude, or Cohere models.` 
+        await client.generateStream(prompt, {
+          model: model,
+          temperature: options.temperature,
+          maxTokens: options.max_tokens,
+          topP: options.top_p,
+          topK: options.top_k
+        }, (token) => {
+          res.write(`data: ${JSON.stringify({ response: token })}\n\n`);
         });
+
+        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        res.end();
+      } catch (error) {
+        if (error.message.includes('API key not configured')) {
+          return res.status(401).json({
+            success: false,
+            error: error.message
+          });
+        }
+
+        res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
+        res.end();
       }
     } catch (error) {
       console.error('[Text Generation] Error:', error);
       console.error('[Text Generation] Stack:', error.stack);
-      
+
       // If headers already sent (streaming started), end the stream with error
       if (res.headersSent) {
         res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
         res.end();
       } else {
-        res.status(500).json({ 
-          success: false, 
+        res.status(500).json({
+          success: false,
           error: error.message,
           details: error.stack
         });
@@ -1127,22 +1002,22 @@ function createExpressServer() {
   expressApp.post('/api/chat', async (req, res) => {
     try {
       const { model, messages, options = {}, chatId } = req.body;
-      
+
       console.log('[Chat] Request:', { model, messageCount: messages?.length, chatId });
-      
+
       if (!model || !messages || !Array.isArray(messages) || messages.length === 0) {
-        return res.status(400).json({ 
-          success: false, 
-          error: 'Model and messages array are required' 
+        return res.status(400).json({
+          success: false,
+          error: 'Model and messages array are required'
         });
       }
-      
+
       // Check if security service is initialized
       if (!securityService) {
         console.error('[Chat] Security service not initialized');
-        return res.status(500).json({ 
-          success: false, 
-          error: 'Security service not initialized. Please restart the application.' 
+        return res.status(500).json({
+          success: false,
+          error: 'Security service not initialized. Please restart the application.'
         });
       }
 
@@ -1150,292 +1025,87 @@ function createExpressServer() {
 
       let result;
 
-      if (model.startsWith('gemini-')) {
-        // Google Gemini models
-        const { GeminiClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('gemini');
-        
-        console.log('[Chat] Gemini API key:', apiKey ? `Found (${apiKey.substring(0, 10)}...)` : 'Not found');
-        
-        if (!apiKey) {
-          return res.status(401).json({ 
-            success: false, 
-            error: 'Gemini API key not configured. Please add your API key in Settings.' 
-          });
-        }
-
-        const geminiClient = new GeminiClient({ apiKey, defaultModel: model });
-        
+      // Handle API-based models (Gemini, OpenAI, Claude, Cohere) using factory
+      if (!model.startsWith('ollama-')) {
         try {
-          result = await geminiClient.chat(messages, {
+          const client = await apiClientFactory.getClientForModel(model);
+
+          const result = await client.chat(messages, {
             model: model,
             temperature: options.temperature,
             maxTokens: options.max_tokens || options.maxTokens,
             topP: options.top_p || options.topP,
             topK: options.top_k || options.topK,
-            systemInstruction: options.systemInstruction
-          });
-          
-          res.json({
-            success: true,
-            message: result.message,
-            finishReason: result.finishReason,
-            usage: result.usage,
-            cost: result.cost,
-            model: result.model
-          });
-        } catch (error) {
-          console.error('[Chat] Gemini error:', error);
-          res.status(500).json({
-            success: false,
-            error: error.message,
-            details: error.response?.data || error.stack
-          });
-        }
-
-      } else if (model.startsWith('gpt-') || model.startsWith('o1')) {
-        // OpenAI models
-        const { OpenAIClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('openai');
-        
-        console.log('[Chat] OpenAI API key:', apiKey ? `Found (${apiKey.substring(0, 10)}...)` : 'Not found');
-        
-        if (!apiKey) {
-          return res.status(401).json({ 
-            success: false, 
-            error: 'OpenAI API key not configured. Please add your API key in Settings.' 
-          });
-        }
-
-        const openaiClient = new OpenAIClient({ apiKey, defaultModel: model });
-        
-        try {
-          result = await openaiClient.chat(messages, {
-            model: model,
-            temperature: options.temperature,
-            maxTokens: options.max_tokens || options.maxTokens,
-            topP: options.top_p || options.topP,
             presencePenalty: options.presence_penalty || options.presencePenalty,
-            frequencyPenalty: options.frequency_penalty || options.frequencyPenalty
+            frequencyPenalty: options.frequency_penalty || options.frequencyPenalty,
+            systemInstruction: options.systemInstruction,
+            systemPrompt: options.systemPrompt
           });
-          
-          res.json({
+
+          return res.json({
             success: true,
             message: result.message,
-            finishReason: result.finishReason,
+            finishReason: result.finishReason || result.stopReason,
             usage: result.usage,
             cost: result.cost,
             model: result.model
           });
         } catch (error) {
-          console.error('[Chat] OpenAI error:', error);
-          res.status(500).json({
-            success: false,
-            error: error.message,
-            details: error.response?.data || error.stack
-          });
-        }
-
-      } else if (model.startsWith('claude-')) {
-        // Anthropic Claude models
-        const { ClaudeClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('anthropic');
-        
-        console.log('[Chat] Claude API key:', apiKey ? `Found (${apiKey.substring(0, 10)}...)` : 'Not found');
-        
-        if (!apiKey) {
-          return res.status(401).json({ 
-            success: false, 
-            error: 'Anthropic API key not configured. Please add your API key in Settings.' 
-          });
-        }
-
-        const claudeClient = new ClaudeClient({ apiKey, defaultModel: model });
-        
-        try {
-          result = await claudeClient.chat(messages, {
-            model: model,
-            temperature: options.temperature,
-            maxTokens: options.max_tokens || options.maxTokens,
-            topP: options.top_p || options.topP,
-            topK: options.top_k || options.topK,
-            systemPrompt: options.systemInstruction || options.systemPrompt
-          });
-          
-          res.json({
-            success: true,
-            message: result.message,
-            stopReason: result.stopReason,
-            usage: result.usage,
-            cost: result.cost,
-            model: result.model
-          });
-        } catch (error) {
-          console.error('[Chat] Claude error:', error);
-          res.status(500).json({
-            success: false,
-            error: error.message,
-            details: error.response?.data || error.stack
-          });
-        }
-
-      } else if (model.startsWith('command-')) {
-        // Cohere models
-        const { CohereClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('cohere');
-        
-        console.log('[Chat] Cohere API key:', apiKey ? `Found (${apiKey.substring(0, 10)}...)` : 'Not found');
-        
-        if (!apiKey) {
-          return res.status(401).json({ 
-            success: false, 
-            error: 'Cohere API key not configured. Please add your API key in Settings.' 
-          });
-        }
-
-        const cohereClient = new CohereClient({ apiKey, defaultModel: model });
-        
-        try {
-          result = await cohereClient.chat(messages, {
-            model: model,
-            temperature: options.temperature,
-            maxTokens: options.max_tokens || options.maxTokens
-          });
-          
-          res.json({
-            success: true,
-            message: result.message,
-            finishReason: result.finishReason,
-            usage: result.usage,
-            cost: result.cost,
-            model: result.model
-          });
-        } catch (error) {
-          console.error('[Chat] Cohere error:', error);
-          res.status(500).json({
-            success: false,
-            error: error.message,
-            details: error.response?.data || error.stack
-          });
-        }
-
-      } else if (model.startsWith('ollama-')) {
-        // Ollama local/cloud models
-        const modelName = model.replace('ollama-', '');
-        
-        // Convert messages to Ollama format
-        const ollamaMessages = messages.map(msg => ({
-          role: msg.role,
-          content: msg.content
-        }));
-        
-        let response = null;
-        let clientType = 'unknown';
-        
-        // Try UnifiedOllamaClient first
-        try {
-          const UnifiedOllamaClient = require('./llm/UnifiedOllamaClient');
-          const ollamaClient = new UnifiedOllamaClient();
-          await ollamaClient.initialize();
-          
-          response = await ollamaClient.chat(
-            modelName,
-            ollamaMessages,
-            {
-              temperature: options.temperature || 0.7,
-              top_p: options.top_p || options.topP || 0.9,
-              top_k: options.top_k || options.topK || 40,
-              max_tokens: options.max_tokens || options.maxTokens || 2048
-            }
-          );
-          
-          clientType = ollamaClient.getActiveClientType();
-          console.log('[Chat] Used UnifiedOllamaClient:', clientType);
-        } catch (unifiedError) {
-          console.log('[Chat] UnifiedOllamaClient failed, trying direct local connection:', unifiedError.message);
-          
-          // Fallback: Try direct local Ollama connection
-          try {
-            const axios = require('axios');
-            const localResponse = await axios.post('http://localhost:11434/api/chat', {
-              model: modelName,
-              messages: ollamaMessages,
-              stream: false,
-              options: {
-                temperature: options.temperature || 0.7,
-                top_p: options.top_p || options.topP || 0.9,
-                top_k: options.top_k || options.topK || 40,
-                num_predict: options.max_tokens || options.maxTokens || 2048
-              }
-            }, {
-              timeout: 60000
-            });
-            
-            response = {
-              message: localResponse.data.message,
-              promptEvalCount: localResponse.data.prompt_eval_count || 0,
-              evalCount: localResponse.data.eval_count || 0
-            };
-            
-            clientType = 'local-direct';
-            console.log('[Chat] Used direct local Ollama connection');
-          } catch (localError) {
-            console.error('[Chat] Both UnifiedClient and direct local failed');
-            console.error('[Chat] UnifiedClient error:', unifiedError);
-            console.error('[Chat] Local error:', localError);
-            console.error('[Chat] Local error code:', localError.code);
-            console.error('[Chat] Local error response:', localError.response?.data);
-            
-            let errorMessage = 'Ollama is not available. Please make sure Ollama is running (ollama serve) or set OLLAMA_API_KEY for cloud access.';
-            if (localError.code === 'ECONNREFUSED') {
-              errorMessage = 'Local Ollama is not running. Start it with "ollama serve" or configure cloud API key.';
-            } else if (localError.response) {
-              errorMessage = `Ollama error: ${localError.response.data?.error || localError.response.statusText || 'Unknown error'}`;
-            } else if (localError.code === 'ETIMEDOUT' || localError.code === 'ECONNABORTED') {
-              errorMessage = 'Ollama request timed out. The model might be loading or the request is too complex.';
-            }
-            
-            return res.status(500).json({
+          if (error.message.includes('API key not configured')) {
+            return res.status(401).json({
               success: false,
-              error: errorMessage,
-              details: `UnifiedClient: ${unifiedError.message}, Local: ${localError.message}`,
-              errorCode: localError.code,
-              errorResponse: localError.response?.data
+              error: error.message
             });
           }
-        }
-        
-        // If we got a response, return it
-        if (response) {
-          res.json({
-            success: true,
-            message: {
-              role: 'assistant',
-              content: response.message.content
-            },
-            model: modelName,
-            usage: {
-              promptTokens: response.promptEvalCount || 0,
-              completionTokens: response.evalCount || 0,
-              totalTokens: (response.promptEvalCount || 0) + (response.evalCount || 0)
-            },
-            clientType: clientType
+
+          console.error('[Chat] API error:', error);
+          return res.status(500).json({
+            success: false,
+            error: error.message,
+            details: error.response?.data || error.stack
           });
         }
+      } else if (model.startsWith('ollama-')) {
+        // Ollama models - using OllamaFallbackHandler
+        const modelName = model.replace('ollama-', '');
+        const result = await ollamaFallbackHandler.handleChat(modelName, messages, options);
+
+        if (!result.success) {
+          return res.status(500).json({
+            success: false,
+            error: result.error.message,
+            details: result.error
+          });
+        }
+
+        return res.json({
+          success: true,
+          message: {
+            role: 'assistant',
+            content: result.response.message.content
+          },
+          model: modelName,
+          usage: {
+            promptTokens: result.response.promptEvalCount || 0,
+            completionTokens: result.response.evalCount || 0,
+            totalTokens: (result.response.promptEvalCount || 0) + (result.response.evalCount || 0)
+          },
+          clientType: result.clientType
+        });
 
       } else {
         // Unknown model provider
-        res.status(400).json({ 
-          success: false, 
-          error: `Unsupported model: ${model}. Please use Ollama, OpenAI, Gemini, Claude, or Cohere models.` 
+        res.status(400).json({
+          success: false,
+          error: `Unsupported model: ${model}. Please use Ollama, OpenAI, Gemini, Claude, or Cohere models.`
         });
       }
     } catch (error) {
       console.error('[Chat] Error:', error);
       console.error('[Chat] Stack:', error.stack);
-      
-      res.status(500).json({ 
-        success: false, 
+
+      res.status(500).json({
+        success: false,
         error: error.message,
         details: error.stack
       });
@@ -1448,7 +1118,7 @@ function createExpressServer() {
   expressApp.post('/api/chat/sessions', (req, res) => {
     try {
       const { model, title, tags } = req.body;
-      
+
       if (!model) {
         return res.status(400).json({
           success: false,
@@ -1457,7 +1127,7 @@ function createExpressServer() {
       }
 
       const chat = chatManager.createChat(model, { title, tags });
-      
+
       res.json({
         success: true,
         chat: {
@@ -1482,7 +1152,7 @@ function createExpressServer() {
   expressApp.get('/api/chat/sessions/:chatId', (req, res) => {
     try {
       const chat = chatManager.getChat(req.params.chatId);
-      
+
       if (!chat) {
         return res.status(404).json({
           success: false,
@@ -1521,7 +1191,7 @@ function createExpressServer() {
     try {
       const limit = parseInt(req.query.limit) || 50;
       const chats = chatManager.listChats(limit);
-      
+
       res.json({
         success: true,
         chats: chats,
@@ -1540,7 +1210,7 @@ function createExpressServer() {
   expressApp.post('/api/chat/sessions/:chatId/summarize', async (req, res) => {
     try {
       const chat = chatManager.getChat(req.params.chatId);
-      
+
       if (!chat) {
         return res.status(404).json({
           success: false,
@@ -1548,37 +1218,21 @@ function createExpressServer() {
         });
       }
 
-      // Get appropriate client for summarization
-      let llmClient;
+      // Get appropriate client for summarization using factory
       const model = chat.model;
+      let llmClient;
 
-      if (model.startsWith('gemini-')) {
-        const { GeminiClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('gemini');
-        if (!apiKey) {
-          throw new Error('Gemini API key not configured');
-        }
-        llmClient = new GeminiClient({ apiKey });
-      } else if (model.startsWith('gpt-') || model.startsWith('o1')) {
-        const { OpenAIClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('openai');
-        if (!apiKey) {
-          throw new Error('OpenAI API key not configured');
-        }
-        llmClient = new OpenAIClient({ apiKey });
-      } else if (model.startsWith('claude-')) {
-        const { ClaudeClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('anthropic');
-        if (!apiKey) {
-          throw new Error('Anthropic API key not configured');
-        }
-        llmClient = new ClaudeClient({ apiKey });
-      } else {
-        throw new Error('Summarization not supported for this model type');
+      try {
+        llmClient = await apiClientFactory.getClientForModel(model);
+      } catch (error) {
+        return res.status(401).json({
+          success: false,
+          error: error.message
+        });
       }
 
       const summary = await chatManager.generateSummary(req.params.chatId, llmClient);
-      
+
       res.json({
         success: true,
         summary: summary
@@ -1596,7 +1250,7 @@ function createExpressServer() {
   expressApp.post('/api/chat/sessions/:chatId/continue', async (req, res) => {
     try {
       const { model } = req.body;
-      
+
       if (!model) {
         return res.status(400).json({
           success: false,
@@ -1604,36 +1258,19 @@ function createExpressServer() {
         });
       }
 
-      // Get appropriate client for summarization
+      // Get appropriate client using factory
       let llmClient;
-
-      if (model.startsWith('gemini-')) {
-        const { GeminiClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('gemini');
-        if (!apiKey) {
-          throw new Error('Gemini API key not configured');
-        }
-        llmClient = new GeminiClient({ apiKey });
-      } else if (model.startsWith('gpt-') || model.startsWith('o1')) {
-        const { OpenAIClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('openai');
-        if (!apiKey) {
-          throw new Error('OpenAI API key not configured');
-        }
-        llmClient = new OpenAIClient({ apiKey });
-      } else if (model.startsWith('claude-')) {
-        const { ClaudeClient } = require('./api');
-        const apiKey = await securityService.getAPIKey('anthropic');
-        if (!apiKey) {
-          throw new Error('Anthropic API key not configured');
-        }
-        llmClient = new ClaudeClient({ apiKey });
-      } else {
-        throw new Error('Summarization not supported for this model type');
+      try {
+        llmClient = await apiClientFactory.getClientForModel(model);
+      } catch (error) {
+        return res.status(401).json({
+          success: false,
+          error: error.message
+        });
       }
 
       const newChat = await chatManager.continueFromChat(req.params.chatId, model, llmClient);
-      
+
       res.json({
         success: true,
         chat: {
@@ -1660,7 +1297,7 @@ function createExpressServer() {
   expressApp.delete('/api/chat/sessions/:chatId', (req, res) => {
     try {
       const deleted = chatManager.deleteChat(req.params.chatId);
-      
+
       res.json({
         success: true,
         deleted: deleted
@@ -1679,10 +1316,10 @@ function createExpressServer() {
     try {
       const format = req.query.format || 'json';
       const exported = chatManager.exportChat(req.params.chatId, format);
-      
+
       let contentType;
       let filename;
-      
+
       switch (format) {
         case 'markdown':
           contentType = 'text/markdown';
@@ -1713,7 +1350,7 @@ function createExpressServer() {
   expressApp.get('/api/chat/stats', (req, res) => {
     try {
       const stats = chatManager.getStats();
-      
+
       res.json({
         success: true,
         stats: stats
@@ -1731,11 +1368,11 @@ function createExpressServer() {
   expressApp.post('/api/generate/image', async (req, res) => {
     try {
       const { model, prompt, negativePrompt, width, height, steps, cfgScale, seed, batchSize, provider } = req.body;
-      
+
       if (!model || !prompt) {
-        return res.status(400).json({ 
-          success: false, 
-          error: 'Model and prompt are required' 
+        return res.status(400).json({
+          success: false,
+          error: 'Model and prompt are required'
         });
       }
 
@@ -1756,12 +1393,12 @@ function createExpressServer() {
         provider,
         model
       });
-      
+
     } catch (error) {
       console.error('Image generation error:', error);
-      res.status(500).json({ 
-        success: false, 
-        error: error.message 
+      res.status(500).json({
+        success: false,
+        error: error.message
       });
     }
   });
@@ -1770,11 +1407,11 @@ function createExpressServer() {
   expressApp.post('/api/generate/video', async (req, res) => {
     try {
       const { model, prompt, duration, fps, width, height } = req.body;
-      
+
       if (!model || !prompt) {
-        return res.status(400).json({ 
-          success: false, 
-          error: 'Model and prompt are required' 
+        return res.status(400).json({
+          success: false,
+          error: 'Model and prompt are required'
         });
       }
 
@@ -1792,12 +1429,12 @@ function createExpressServer() {
         },
         model
       });
-      
+
     } catch (error) {
       console.error('Video generation error:', error);
-      res.status(500).json({ 
-        success: false, 
-        error: error.message 
+      res.status(500).json({
+        success: false,
+        error: error.message
       });
     }
   });
@@ -2480,7 +2117,7 @@ function createExpressServer() {
     try {
       const { format } = req.query;
       const data = resourceMonitor.exportData(format || 'json');
-      
+
       if (format === 'csv') {
         res.setHeader('Content-Type', 'text/csv');
         res.setHeader('Content-Disposition', 'attachment; filename=resource-monitor.csv');
@@ -2602,14 +2239,14 @@ function createExpressServer() {
     try {
       const backups = databaseManager.listBackups();
       const backup = backups.find(b => b.name === req.params.backupName);
-      
+
       if (!backup) {
         return res.status(404).json({ success: false, error: 'Backup not found' });
       }
 
       const fs = require('fs');
       fs.unlinkSync(backup.path);
-      
+
       // Also delete WAL and SHM files
       const walPath = `${backup.path}-wal`;
       const shmPath = `${backup.path}-shm`;
@@ -2628,7 +2265,7 @@ function createExpressServer() {
   expressApp.post('/api/ollama/install', async (req, res) => {
     try {
       const { modelName } = req.body;
-      
+
       if (!modelName) {
         return res.status(400).json({ success: false, error: 'modelName is required' });
       }
@@ -2636,15 +2273,15 @@ function createExpressServer() {
       // Check if Ollama is installed
       const ollamaInstalled = await hardwareUtils.isOllamaInstalled();
       if (!ollamaInstalled) {
-        return res.status(400).json({ 
-          success: false, 
-          error: 'Ollama is not installed. Please install Ollama first.' 
+        return res.status(400).json({
+          success: false,
+          error: 'Ollama is not installed. Please install Ollama first.'
         });
       }
 
       const installId = Date.now().toString();
       const child = require('child_process').spawn('ollama', ['pull', modelName]);
-      
+
       activeInstallations[installId] = {
         process: child,
         modelName,
@@ -2663,7 +2300,7 @@ function createExpressServer() {
       child.stdout.on('data', (data) => {
         const output = data.toString();
         console.log(`Ollama install output: ${output}`);
-        
+
         // Extract percentage from output (e.g., "pulling manifest... 23.45%")
         const percentMatch = output.match(/(\d+(?:\.\d+)?)\s*%/);
         if (percentMatch) {
@@ -2695,11 +2332,11 @@ function createExpressServer() {
   expressApp.get('/api/ollama/install/:installId', (req, res) => {
     try {
       const installation = activeInstallations[req.params.installId];
-      
+
       if (!installation) {
-        return res.status(404).json({ 
-          success: false, 
-          error: 'Installation not found' 
+        return res.status(404).json({
+          success: false,
+          error: 'Installation not found'
         });
       }
 
@@ -2718,11 +2355,11 @@ function createExpressServer() {
   expressApp.post('/api/ollama/install/:installId/cancel', (req, res) => {
     try {
       const installation = activeInstallations[req.params.installId];
-      
+
       if (!installation) {
-        return res.status(404).json({ 
-          success: false, 
-          error: 'Installation not found' 
+        return res.status(404).json({
+          success: false,
+          error: 'Installation not found'
         });
       }
 
@@ -2747,7 +2384,7 @@ function createExpressServer() {
   expressApp.post('/api/ollama/uninstall', async (req, res) => {
     try {
       const { modelName } = req.body;
-      
+
       if (!modelName) {
         return res.status(400).json({ success: false, error: 'modelName is required' });
       }
@@ -2755,17 +2392,17 @@ function createExpressServer() {
       // Check if Ollama is installed
       const ollamaInstalled = await hardwareUtils.isOllamaInstalled();
       if (!ollamaInstalled) {
-        return res.status(400).json({ 
-          success: false, 
-          error: 'Ollama is not installed' 
+        return res.status(400).json({
+          success: false,
+          error: 'Ollama is not installed'
         });
       }
 
       const util = require('util');
       const exec = util.promisify(require('child_process').exec);
-      
+
       await exec(`ollama rm ${modelName}`);
-      
+
       res.json({
         success: true,
         message: `Model ${modelName} has been uninstalled`
@@ -2779,17 +2416,17 @@ function createExpressServer() {
   expressApp.post('/api/huggingface/download', async (req, res) => {
     try {
       const { modelId, downloadPath, useOllama } = req.body;
-      
+
       if (!modelId) {
         return res.status(400).json({ success: false, error: 'modelId is required' });
       }
 
       const path = require('path');
       const os = require('os');
-      
+
       // Default download path
       const modelPath = downloadPath || path.join(os.homedir(), '.cache', 'huggingface', 'models');
-      
+
       const result = await hardwareUtils.downloadHuggingFaceModel(
         modelId,
         modelPath,
@@ -2834,109 +2471,109 @@ function createWebSocketServer() {
   try {
     wss = new WebSocketServer({ port: 3001 });
 
-  wss.on('connection', (ws) => {
-    console.log('WebSocket client connected');
+    wss.on('connection', (ws) => {
+      console.log('WebSocket client connected');
 
-    // Send initial queue status
-    ws.send(JSON.stringify({
-      type: 'status',
-      data: workflowQueue.getStatus(),
-    }));
-
-    // Send initial resource status
-    resourceManager.getCurrentResources().then(resources => {
+      // Send initial queue status
       ws.send(JSON.stringify({
-        type: 'resource-update',
-        data: resources,
+        type: 'status',
+        data: workflowQueue.getStatus(),
       }));
+
+      // Send initial resource status
+      resourceManager.getCurrentResources().then(resources => {
+        ws.send(JSON.stringify({
+          type: 'resource-update',
+          data: resources,
+        }));
+      });
+
+      ws.on('message', (message) => {
+        try {
+          const data = JSON.parse(message.toString());
+          console.log('Received:', data);
+
+          // Handle client messages if needed
+          if (data.type === 'subscribe') {
+            ws.clientId = data.client_id;
+          }
+        } catch (error) {
+          console.error('WebSocket message error:', error);
+        }
+      });
+
+      ws.on('close', () => {
+        console.log('WebSocket client disconnected');
+      });
     });
 
-    ws.on('message', (message) => {
+    // Broadcast queue events to all connected clients
+    workflowQueue.on('queue-updated', (data) => {
+      broadcast({ type: 'queue-updated', data });
+    });
+
+    workflowQueue.on('execution-started', (data) => {
+      broadcast({ type: 'execution-started', data });
+      executionHistory.updateExecution(data.prompt_id, {
+        status: 'running',
+        startedAt: Date.now(),
+      });
+    });
+
+    // Handle workflow execution
+    workflowQueue.on('ready-for-execution', async (item) => {
       try {
-        const data = JSON.parse(message.toString());
-        console.log('Received:', data);
-        
-        // Handle client messages if needed
-        if (data.type === 'subscribe') {
-          ws.clientId = data.client_id;
-        }
+        // Execute workflow
+        const results = await workflowExecutor.execute(item.workflow, {
+          promptId: item.prompt_id,
+          metadata: item.options.extra_data,
+          progressCallback: (progress, currentNode) => {
+            workflowQueue.updateProgress(progress, currentNode, item.prompt_id);
+          },
+        });
+
+        // Mark as complete
+        workflowQueue.completeExecution(results, item.prompt_id);
       } catch (error) {
-        console.error('WebSocket message error:', error);
+        console.error('Workflow execution error:', error);
+        workflowQueue.failExecution(error, item.prompt_id);
       }
     });
 
-    ws.on('close', () => {
-      console.log('WebSocket client disconnected');
-    });
-  });
-
-  // Broadcast queue events to all connected clients
-  workflowQueue.on('queue-updated', (data) => {
-    broadcast({ type: 'queue-updated', data });
-  });
-
-  workflowQueue.on('execution-started', (data) => {
-    broadcast({ type: 'execution-started', data });
-    executionHistory.updateExecution(data.prompt_id, {
-      status: 'running',
-      startedAt: Date.now(),
-    });
-  });
-
-  // Handle workflow execution
-  workflowQueue.on('ready-for-execution', async (item) => {
-    try {
-      // Execute workflow
-      const results = await workflowExecutor.execute(item.workflow, {
-        promptId: item.prompt_id,
-        metadata: item.options.extra_data,
-        progressCallback: (progress, currentNode) => {
-          workflowQueue.updateProgress(progress, currentNode, item.prompt_id);
-        },
+    workflowQueue.on('execution-progress', (data) => {
+      broadcast({ type: 'execution-progress', data });
+      executionHistory.updateExecution(data.prompt_id, {
+        progress: data.progress,
+        currentNode: data.currentNode,
       });
-
-      // Mark as complete
-      workflowQueue.completeExecution(results, item.prompt_id);
-    } catch (error) {
-      console.error('Workflow execution error:', error);
-      workflowQueue.failExecution(error, item.prompt_id);
-    }
-  });
-
-  workflowQueue.on('execution-progress', (data) => {
-    broadcast({ type: 'execution-progress', data });
-    executionHistory.updateExecution(data.prompt_id, {
-      progress: data.progress,
-      currentNode: data.currentNode,
     });
-  });
 
-  workflowQueue.on('execution-completed', (data) => {
-    broadcast({ type: 'execution-completed', data });
-    executionHistory.updateExecution(data.prompt_id, {
-      status: 'completed',
-      completedAt: Date.now(),
+    workflowQueue.on('execution-completed', (data) => {
+      broadcast({ type: 'execution-completed', data });
+      executionHistory.updateExecution(data.prompt_id, {
+        status: 'completed',
+        completedAt: Date.now(),
+      });
+      executionHistory.saveResults(data.prompt_id, data.results);
     });
-    executionHistory.saveResults(data.prompt_id, data.results);
-  });
 
-  workflowQueue.on('execution-failed', (data) => {
-    broadcast({ type: 'execution-failed', data });
-    executionHistory.updateExecution(data.prompt_id, {
-      status: 'failed',
-      completedAt: Date.now(),
-      error: data.error,
+    workflowQueue.on('execution-failed', (data) => {
+      broadcast({ type: 'execution-failed', data });
+      executionHistory.updateExecution(data.prompt_id, {
+        status: 'failed',
+        completedAt: Date.now(),
+        error: data.error,
+      });
     });
-  });
 
-  workflowQueue.on('execution-cancelled', (data) => {
-    broadcast({ type: 'execution-cancelled', data });
-  });
+    workflowQueue.on('execution-cancelled', (data) => {
+      broadcast({ type: 'execution-cancelled', data });
+    });
 
-  // Resource manager events
-  resourceManager.on('resource-update', (data) => {
-    broadcast({ type: 'resource-update', data });
-  });
+    // Resource manager events
+    resourceManager.on('resource-update', (data) => {
+      broadcast({ type: 'resource-update', data });
+    });
 
     console.log('WebSocket server running on port 3001');
   } catch (error) {
@@ -2951,183 +2588,95 @@ function createWebSocketServer() {
 
 // Configuration IPC handlers
 ipcMain.handle('get-config', async (event, key, defaultValue) => {
-  try {
-    return configurationManager.get(key, defaultValue);
-  } catch (error) {
-    throw error;
-  }
+  return configurationManager.get(key, defaultValue);
 });
 
 ipcMain.handle('set-config', async (event, key, value) => {
-  try {
-    configurationManager.set(key, value);
-    return true;
-  } catch (error) {
-    throw error;
-  }
+  configurationManager.set(key, value);
+  return true;
 });
 
 ipcMain.handle('get-all-config', async () => {
-  try {
-    return configurationManager.getAll();
-  } catch (error) {
-    throw error;
-  }
+  return configurationManager.getAll();
 });
 
 ipcMain.handle('reset-config', async () => {
-  try {
-    configurationManager.reset();
-    return true;
-  } catch (error) {
-    throw error;
-  }
+  configurationManager.reset();
+  return true;
 });
 
 ipcMain.handle('export-config', async (event, filePath) => {
-  try {
-    return configurationManager.export(filePath);
-  } catch (error) {
-    throw error;
-  }
+  return configurationManager.export(filePath);
 });
 
 ipcMain.handle('import-config', async (event, filePath) => {
-  try {
-    return configurationManager.import(filePath);
-  } catch (error) {
-    throw error;
-  }
+  return configurationManager.import(filePath);
 });
 
 // Session IPC handlers
 ipcMain.handle('create-session', async (event, name) => {
-  try {
-    return sessionManager.createSession(name);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.createSession(name);
 });
 
 ipcMain.handle('get-session', async (event, sessionId) => {
-  try {
-    return sessionManager.getSession(sessionId);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.getSession(sessionId);
 });
 
 ipcMain.handle('get-all-sessions', async () => {
-  try {
-    return sessionManager.getAllSessions();
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.getAllSessions();
 });
 
 ipcMain.handle('get-active-session', async () => {
-  try {
-    return sessionManager.getActiveSession();
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.getActiveSession();
 });
 
 ipcMain.handle('set-active-session', async (event, sessionId) => {
-  try {
-    return sessionManager.setActiveSession(sessionId);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.setActiveSession(sessionId);
 });
 
 ipcMain.handle('add-message', async (event, sessionId, message) => {
-  try {
-    return sessionManager.addMessage(sessionId, message);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.addMessage(sessionId, message);
 });
 
 ipcMain.handle('update-session-name', async (event, sessionId, name) => {
-  try {
-    return sessionManager.updateSessionName(sessionId, name);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.updateSessionName(sessionId, name);
 });
 
 ipcMain.handle('delete-session', async (event, sessionId) => {
-  try {
-    return sessionManager.deleteSession(sessionId);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.deleteSession(sessionId);
 });
 
 ipcMain.handle('clear-session', async (event, sessionId) => {
-  try {
-    return sessionManager.clearSession(sessionId);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.clearSession(sessionId);
 });
 
 ipcMain.handle('export-session', async (event, sessionId, exportPath) => {
-  try {
-    return sessionManager.exportSession(sessionId, exportPath);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.exportSession(sessionId, exportPath);
 });
 
 ipcMain.handle('import-session', async (event, importPath) => {
-  try {
-    return sessionManager.importSession(importPath);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.importSession(importPath);
 });
 
 ipcMain.handle('get-session-statistics', async (event, sessionId) => {
-  try {
-    return sessionManager.getSessionStatistics(sessionId);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.getSessionStatistics(sessionId);
 });
 
 ipcMain.handle('search-sessions', async (event, query) => {
-  try {
-    return sessionManager.searchSessions(query);
-  } catch (error) {
-    throw error;
-  }
+  return sessionManager.searchSessions(query);
 });
 
 // Backward compatibility IPC handlers
 ipcMain.handle('convert-chat-to-workflow', async (event, message) => {
-  try {
-    return backwardCompatibility.convertChatMessageToWorkflow(message);
-  } catch (error) {
-    throw error;
-  }
+  return backwardCompatibility.convertChatMessageToWorkflow(message);
 });
 
 ipcMain.handle('get-compatibility-info', async () => {
-  try {
-    return backwardCompatibility.getCompatibilityInfo();
-  } catch (error) {
-    throw error;
-  }
+  return backwardCompatibility.getCompatibilityInfo();
 });
 
 ipcMain.handle('is-feature-available', async (event, featureName) => {
-  try {
-    return backwardCompatibility.isFeatureAvailable(featureName);
-  } catch (error) {
-    throw error;
-  }
+  return backwardCompatibility.isFeatureAvailable(featureName);
 });
 
 // Broadcast message to all connected WebSocket clients
@@ -3136,7 +2685,7 @@ function broadcast(message) {
     // WebSocket server not initialized yet
     return;
   }
-  
+
   try {
     const messageStr = JSON.stringify(message);
     wss.clients.forEach(client => {
@@ -3194,7 +2743,7 @@ async function initializeDatabase() {
       deleteWorkflow: async () => console.warn('Database not available'),
       savePromptHistory: async () => console.warn('Database not available'),
       getPromptHistory: async () => [],
-      close: async () => {},
+      close: async () => { },
     };
   }
 }
@@ -3210,13 +2759,13 @@ async function initializePythonBridge() {
   try {
     console.log('Attempting to initialize Python bridge...');
     pythonBridge = new PythonBridge();
-    
+
     // Set a shorter timeout for initialization
     const initPromise = pythonBridge.initialize();
-    const timeoutPromise = new Promise((_, reject) => 
+    const timeoutPromise = new Promise((_, reject) =>
       setTimeout(() => reject(new Error('Python initialization timeout')), 5000)
     );
-    
+
     await Promise.race([initPromise, timeoutPromise]);
     console.log('Python bridge initialized successfully');
   } catch (error) {
@@ -3244,10 +2793,10 @@ function initializeHardwareUtils() {
 async function initializeResourceManager() {
   resourceManager = new ResourceManager(hardwareUtils);
   await resourceManager.initialize();
-  
+
   // Start monitoring
   resourceManager.startMonitoring(2000); // Every 2 seconds
-  
+
   // Listen for resource warnings
   resourceManager.on('resource-warning', (warning) => {
     console.warn('Resource warning:', warning);
@@ -3257,7 +2806,7 @@ async function initializeResourceManager() {
       console.error('Resource monitoring error:', error.message);
     }
   });
-  
+
   resourceManager.on('model-loaded', (data) => {
     try {
       broadcast({ type: 'model-loaded', data });
@@ -3265,7 +2814,7 @@ async function initializeResourceManager() {
       console.error('Resource monitoring error:', error.message);
     }
   });
-  
+
   resourceManager.on('model-unloaded', (data) => {
     try {
       broadcast({ type: 'model-unloaded', data });
@@ -3273,14 +2822,14 @@ async function initializeResourceManager() {
       console.error('Resource monitoring error:', error.message);
     }
   });
-  
+
   console.log('Resource manager initialized');
 }
 
 // Initialize cloud GPU service
 function initializeCloudGPUService() {
   cloudGPUService = new CloudGPUService();
-  
+
   const config = {
     runpod: {
       apiKey: process.env.RUNPOD_API_KEY,
@@ -3289,25 +2838,25 @@ function initializeCloudGPUService() {
       apiKey: process.env.VASTAI_API_KEY,
     },
   };
-  
+
   cloudGPUService.initialize(config);
-  
+
   // Listen for cloud GPU events
   cloudGPUService.on('job-started', (data) => {
     console.log('Cloud GPU job started:', data);
     broadcast({ type: 'cloud-job-started', data });
   });
-  
+
   cloudGPUService.on('job-completed', (data) => {
     console.log('Cloud GPU job completed:', data);
     broadcast({ type: 'cloud-job-completed', data });
   });
-  
+
   cloudGPUService.on('job-failed', (data) => {
     console.error('Cloud GPU job failed:', data);
     broadcast({ type: 'cloud-job-failed', data });
   });
-  
+
   console.log('Cloud GPU service initialized');
 }
 
@@ -3354,14 +2903,14 @@ function initializeWorkflowQueue() {
 // Initialize node registry
 function initializeNodeRegistry() {
   nodeRegistry = new NodeRegistry();
-  
+
   // Register ComfyUI core nodes first
   nodeRegistry.registerComfyUINodes();
-  
+
   // Load built-in nodes
   const nodesPath = path.join(__dirname, 'workflow', 'nodes');
   nodeRegistry.loadNodesFromDirectory(nodesPath);
-  
+
   console.log('Node registry initialized with', nodeRegistry.getStatistics().totalNodes, 'nodes');
   console.log('Categories:', nodeRegistry.getCategories().map(c => c.name).join(', '));
 }
@@ -3411,9 +2960,9 @@ function initializeErrorHandling() {
     resourceManager,
     logger: console,
   });
-  
+
   errorRecoveryService = new ErrorRecoveryService(errorHandler);
-  
+
   console.log('Error handling system initialized');
 }
 
@@ -3422,7 +2971,7 @@ async function initializeIntegrationServices() {
   // Initialize configuration manager
   configurationManager = new ConfigurationManager();
   console.log('Configuration manager initialized');
-  
+
   // Initialize backward compatibility layer
   const services = {
     modelRegistry,
@@ -3431,7 +2980,7 @@ async function initializeIntegrationServices() {
   };
   backwardCompatibility = new BackwardCompatibility(services);
   console.log('Backward compatibility layer initialized');
-  
+
   // Initialize session manager
   const sessionServices = {
     workflowService,
@@ -3439,43 +2988,44 @@ async function initializeIntegrationServices() {
   };
   sessionManager = new SessionManager(sessionServices);
   console.log('Session manager initialized with', sessionManager.getAllSessions().length, 'sessions');
-  
+
   // Auto-save sessions periodically
   const saveInterval = configurationManager.get('sessions.saveInterval', 30000);
   setInterval(() => {
     sessionManager.autoSaveAll();
   }, saveInterval);
-  
+
   // Initialize preset manager
   presetManager = new PresetManager();
   await presetManager.initialize();
   console.log('Preset manager initialized');
-  
-  // Initialize model management handlers (legacy)
-  modelManagementHandlers = new ModelManagementHandlers();
-  modelManagementHandlers.registerHandlers();
-  console.log('Model management handlers initialized');
-  
-  // Initialize new ModelManager handlers
+
+  // Initialize API services
+  apiClientFactory.setSecurityService(securityService);
+  ollamaFallbackHandler = new OllamaFallbackHandler();
+  console.log('API services initialized');
+
+  // Initialize ModelManager handlers (consolidated - removed legacy ModelManagementHandlers)
   modelManagerHandlers = new ModelManagerHandlers();
+  await modelManagerHandlers.initialize();
   modelManagerHandlers.registerHandlers();
   console.log('ModelManager handlers initialized');
-  
+
   // Initialize Ollama handlers
   ollamaHandlers = new OllamaHandlers();
   ollamaHandlers.registerHandlers();
   console.log('Ollama handlers initialized');
-  
+
   // Initialize workflow handlers
   workflowHandlers = new WorkflowHandlers();
   workflowHandlers.setMainWindow(mainWindow);
   workflowHandlers.registerHandlers();
   console.log('Workflow handlers initialized');
-  
+
   // Initialize advanced workflow handlers
   advancedWorkflowHandlers.initialize(nodeRegistry, workflowExecutor);
   console.log('Advanced workflow handlers initialized');
-  
+
   // Initialize update handlers
   registerUpdateHandlers();
   console.log('Update handlers initialized');
@@ -3495,25 +3045,25 @@ function initializeDebuggingTools() {
     logLevel: process.env.LOG_LEVEL || 'info',
     enableConsole: process.env.ENABLE_CONSOLE_LOGS !== 'false',
   });
-  
+
   performanceProfiler = new PerformanceProfiler({
     enabled: process.env.ENABLE_PROFILING !== 'false',
   });
-  
+
   resourceMonitor = new ResourceMonitor(hardwareUtils, {
     interval: parseInt(process.env.RESOURCE_MONITOR_INTERVAL) || 1000,
     historySize: parseInt(process.env.RESOURCE_HISTORY_SIZE) || 300,
   });
-  
+
   // Start resource monitoring
   resourceMonitor.start();
-  
+
   // Listen for resource warnings
   resourceMonitor.on('threshold-exceeded', (data) => {
     console.warn('Resource threshold exceeded:', data);
     broadcast({ type: 'resource-threshold-exceeded', data });
   });
-  
+
   console.log('Debugging tools initialized');
 }
 
@@ -3609,14 +3159,14 @@ ipcMain.handle('get-api-config', async () => {
     // Get all API configurations
     const providers = ['openai', 'anthropic', 'gemini', 'cohere', 'stabilityAI', 'midjourney', 'replicate', 'vertex', 'ollama'];
     const config = {};
-    
+
     for (const provider of providers) {
       const apiKey = await securityService.getAPIKey(provider);
       if (apiKey) {
         config[provider] = { apiKey: '***' }; // Don't send actual key, just indicate it exists
       }
     }
-    
+
     return config;
   } catch (error) {
     console.error('Failed to get API config:', error);
@@ -3692,76 +3242,23 @@ app.on('window-all-closed', async () => {
 
 // IPC handlers
 ipcMain.handle('execute-workflow', async (event, workflow, options) => {
-  try {
-    return await pythonBridge.executeWorkflow(workflow, options);
-  } catch (error) {
-    throw error;
-  }
+  return await pythonBridge.executeWorkflow(workflow, options);
 });
 
-// Model Registry IPC handlers
-ipcMain.handle('scan-models', async () => {
-  try {
-    return await modelRegistry.scanModels();
-  } catch (error) {
-    throw error;
-  }
-});
-
-ipcMain.handle('get-all-models', async () => {
-  try {
-    return modelRegistry.getAllModels();
-  } catch (error) {
-    throw error;
-  }
-});
-
-ipcMain.handle('get-models-by-type', async (event, type) => {
-  try {
-    return modelRegistry.getModelsByType(type);
-  } catch (error) {
-    throw error;
-  }
-});
-
-ipcMain.handle('get-model-by-id', async (event, id) => {
-  try {
-    return modelRegistry.getModelById(id);
-  } catch (error) {
-    throw error;
-  }
-});
-
-ipcMain.handle('search-models', async (event, query) => {
-  try {
-    return modelRegistry.searchModels(query);
-  } catch (error) {
-    throw error;
-  }
-});
+// Model Registry IPC handlers - REMOVED DUPLICATES
+// These handlers are now provided by ModelManagerHandlers
+// Keeping only unique handlers that are not in ModelManagerHandlers
 
 ipcMain.handle('get-model-statistics', async () => {
-  try {
-    return modelRegistry.getStatistics();
-  } catch (error) {
-    throw error;
-  }
+  return modelRegistry.getStatistics();
 });
 
 ipcMain.handle('update-model', async (event, id, updates) => {
-  try {
-    return await modelRegistry.updateModel(id, updates);
-  } catch (error) {
-    throw error;
-  }
+  return await modelRegistry.updateModel(id, updates);
 });
 
 ipcMain.handle('remove-model', async (event, id) => {
-  try {
-    return await modelRegistry.removeModel(id);
-  } catch (error) {
-    throw error;
-  }
+  return await modelRegistry.removeModel(id);
 });
 
 ipcMain.handle('validate-model-compatibility', async (event, modelId) => {
@@ -3784,11 +3281,7 @@ ipcMain.handle('select-best-backend', async (event, modelId) => {
 
 // Model Downloader IPC handlers
 ipcMain.handle('download-from-huggingface', async (event, repoId, filename, options) => {
-  try {
-    return await modelDownloader.downloadFromHuggingFace(repoId, filename, options);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.downloadFromHuggingFace(repoId, filename, options);
 });
 
 ipcMain.handle('download-from-civitai', async (event, modelId, versionId, options) => {
@@ -3797,16 +3290,16 @@ ipcMain.handle('download-from-civitai', async (event, modelId, versionId, option
   } catch (error) {
     const statusCode = error.response?.status;
     let errorMessage = error.message;
-    
+
     if (statusCode === 404) {
       errorMessage = `Model not found on CivitAI. The model may be private, deleted, or the ID may be incorrect.`;
     } else if (statusCode === 403) {
       errorMessage = `Access denied. This model may require authentication or be restricted.`;
     }
-    
+
     console.error('CivitAI download error:', errorMessage);
-    return { 
-      success: false, 
+    return {
+      success: false,
       error: errorMessage,
       code: statusCode || 'UNKNOWN'
     };
@@ -3814,102 +3307,54 @@ ipcMain.handle('download-from-civitai', async (event, modelId, versionId, option
 });
 
 ipcMain.handle('download-from-url', async (event, url, filename, options) => {
-  try {
-    return await modelDownloader.downloadFromURL(url, filename, options);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.downloadFromURL(url, filename, options);
 });
 
 ipcMain.handle('install-from-ollama', async (event, modelName) => {
-  try {
-    return await modelDownloader.installFromOllama(modelName);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.installFromOllama(modelName);
 });
 
 ipcMain.handle('cancel-download', async (event, downloadId) => {
-  try {
-    return modelDownloader.cancelDownload(downloadId);
-  } catch (error) {
-    throw error;
-  }
+  return modelDownloader.cancelDownload(downloadId);
 });
 
 ipcMain.handle('get-active-downloads', async () => {
-  try {
-    return modelDownloader.getActiveDownloads();
-  } catch (error) {
-    throw error;
-  }
+  return modelDownloader.getActiveDownloads();
 });
 
 ipcMain.handle('search-huggingface', async (event, query, options) => {
-  try {
-    return await modelDownloader.searchHuggingFace(query, options);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.searchHuggingFace(query, options);
 });
 
 ipcMain.handle('search-civitai', async (event, query, options) => {
-  try {
-    return await modelDownloader.searchCivitAI(query, options);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.searchCivitAI(query, options);
 });
 
 // Get trending/popular models
 ipcMain.handle('get-trending-huggingface', async (event, options) => {
-  try {
-    return await modelDownloader.getTrendingHuggingFace(options);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.getTrendingHuggingFace(options);
 });
 
 ipcMain.handle('get-popular-civitai', async (event, options) => {
-  try {
-    return await modelDownloader.getPopularCivitAI(options);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.getPopularCivitAI(options);
 });
 
 // Get model details
 ipcMain.handle('get-huggingface-model-details', async (event, modelId, token) => {
-  try {
-    return await modelDownloader.getHuggingFaceModelDetails(modelId, token);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.getHuggingFaceModelDetails(modelId, token);
 });
 
 ipcMain.handle('get-civitai-model-details', async (event, modelId, token) => {
-  try {
-    return await modelDownloader.getCivitAIModelDetails(modelId, token);
-  } catch (error) {
-    throw error;
-  }
+  return await modelDownloader.getCivitAIModelDetails(modelId, token);
 });
 
 // Hardware Utils IPC handlers
 ipcMain.handle('get-hardware-info', async () => {
-  try {
-    return await hardwareUtils.getHardwareInfo();
-  } catch (error) {
-    throw error;
-  }
+  return await hardwareUtils.getHardwareInfo();
 });
 
 ipcMain.handle('can-run-model', async (event, modelInfo) => {
-  try {
-    return await hardwareUtils.canRunModel(modelInfo);
-  } catch (error) {
-    throw error;
-  }
+  return await hardwareUtils.canRunModel(modelInfo);
 });
 
 // Ollama handlers are now managed by OllamaHandlers class (see initializeIntegrationServices)
@@ -3942,7 +3387,7 @@ ipcMain.handle('download-huggingface-model', async (event, modelId, downloadPath
     // Provide default download path if not specified
     const defaultPath = path.join(require('os').homedir(), '.cache', 'huggingface', 'models');
     const finalPath = downloadPath || defaultPath;
-    
+
     // Alias for download-from-huggingface to maintain compatibility
     return await hardwareUtils.downloadHuggingFaceModel(modelId, finalPath, useOllama);
   } catch (error) {
@@ -3980,11 +3425,11 @@ function deepSerialize(obj) {
   if (typeof obj === 'function') return undefined;
   if (typeof obj === 'symbol') return undefined;
   if (typeof obj !== 'object') return obj;
-  
+
   if (Array.isArray(obj)) {
     return obj.map(item => deepSerialize(item)).filter(item => item !== undefined);
   }
-  
+
   const serialized = {};
   for (const [key, value] of Object.entries(obj)) {
     const serializedValue = deepSerialize(value);
@@ -4001,21 +3446,21 @@ ipcMain.handle('get-node-definitions', async () => {
       console.error('Node registry not initialized');
       return {};
     }
-    
+
     const allNodesMap = nodeRegistry.getAllNodes();
     console.log('Getting node definitions, found', allNodesMap.size, 'nodes');
-    
+
     // Serialize node definitions to remove non-cloneable objects
     const serializedNodes = {};
-    
+
     // Convert Map to object and serialize
     for (const [nodeName, nodeClass] of allNodesMap.entries()) {
       try {
         // Get node metadata
-        const inputTypes = typeof nodeClass.INPUT_TYPES === 'function' 
-          ? nodeClass.INPUT_TYPES() 
+        const inputTypes = typeof nodeClass.INPUT_TYPES === 'function'
+          ? nodeClass.INPUT_TYPES()
           : nodeClass.INPUT_TYPES || {};
-        
+
         serializedNodes[nodeName] = {
           name: nodeName,
           display_name: nodeClass.DISPLAY_NAME || nodeName,
@@ -4029,7 +3474,7 @@ ipcMain.handle('get-node-definitions', async () => {
         console.error(`Error serializing node ${nodeName}:`, err.message);
       }
     }
-    
+
     console.log('Returning', Object.keys(serializedNodes).length, 'serialized nodes');
     return serializedNodes;
   } catch (error) {
@@ -4128,16 +3573,16 @@ ipcMain.handle('open-logs', async () => {
 // LLM configuration handler
 ipcMain.handle('get-configured-llm-models', async () => {
   const allModels = [];
-  
+
   try {
     // Try UnifiedOllamaClient first (handles both local and cloud)
     const UnifiedOllamaClient = require('./llm/UnifiedOllamaClient');
     const client = new UnifiedOllamaClient();
-    
+
     try {
       await client.initialize();
       const models = await client.listModels();
-      
+
       if (models && Array.isArray(models)) {
         const formattedModels = models.map(model => ({
           id: model.name,
@@ -4152,7 +3597,7 @@ ipcMain.handle('get-configured-llm-models', async () => {
     } catch (error) {
       console.log('UnifiedOllamaClient not available:', error.message);
     }
-    
+
     // If no models found, try direct local Ollama connection
     if (allModels.length === 0) {
       try {
@@ -4160,7 +3605,7 @@ ipcMain.handle('get-configured-llm-models', async () => {
         const response = await axios.get('http://localhost:11434/api/tags', {
           timeout: 5000
         });
-        
+
         if (response.data && response.data.models) {
           const localModels = response.data.models.map(model => ({
             id: model.name,
@@ -4176,7 +3621,7 @@ ipcMain.handle('get-configured-llm-models', async () => {
         console.log('Local Ollama not available:', error.message);
       }
     }
-    
+
     return allModels;
   } catch (error) {
     console.error('Error getting configured LLM models:', error);
@@ -4190,14 +3635,14 @@ ipcMain.handle('generate-llm-response', async (event, { model, prompt, options, 
     const UnifiedOllamaClient = require('./llm/UnifiedOllamaClient');
     const client = new UnifiedOllamaClient();
     await client.initialize();
-    
+
     const response = await client.generate(model, prompt, {
       temperature: options?.temperature || 0.7,
       max_tokens: options?.maxTokens || options?.max_tokens || 2048,
       top_p: options?.topP || options?.top_p,
       top_k: options?.topK || options?.top_k
     });
-    
+
     return { text: response.text, success: true };
   } catch (error) {
     console.error('Error generating LLM response:', error);
@@ -4211,14 +3656,14 @@ ipcMain.handle('generate-api-response', async (event, { provider, model, prompt,
     const UnifiedOllamaClient = require('./llm/UnifiedOllamaClient');
     const client = new UnifiedOllamaClient({ preferCloud: true });
     await client.initialize();
-    
+
     const response = await client.generate(model, prompt, {
       temperature: options?.temperature || 0.7,
       max_tokens: options?.maxTokens || options?.max_tokens || 2048,
       top_p: options?.topP || options?.top_p,
       top_k: options?.topK || options?.top_k
     });
-    
+
     return { text: response.text, success: true };
   } catch (error) {
     console.error('Error generating API response:', error);
@@ -4245,7 +3690,7 @@ ipcMain.handle('select-model-file', async () => {
   try {
     // Get the focused window or the first window
     const window = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
-    
+
     const result = await dialog.showOpenDialog(window, {
       title: 'Select Model File',
       filters: [
@@ -4264,12 +3709,12 @@ ipcMain.handle('select-model-file', async () => {
 ipcMain.handle('copy-model-file', async (event, sourcePath) => {
   const fs = require('fs');
   const path = require('path');
-  
+
   try {
     // Determine model type from extension
     const ext = path.extname(sourcePath).toLowerCase();
     const fileName = path.basename(sourcePath);
-    
+
     let modelType = 'checkpoints';
     if (fileName.toLowerCase().includes('lora')) {
       modelType = 'loras';
@@ -4278,18 +3723,18 @@ ipcMain.handle('copy-model-file', async (event, sourcePath) => {
     } else if (fileName.toLowerCase().includes('vae')) {
       modelType = 'vae';
     }
-    
+
     // Get models directory from config or use default
     const userDataPath = app.getPath('userData');
     const modelsDir = path.join(userDataPath, 'models', modelType);
-    
+
     // Create directory if it doesn't exist
     if (!fs.existsSync(modelsDir)) {
       fs.mkdirSync(modelsDir, { recursive: true });
     }
-    
+
     const destPath = path.join(modelsDir, fileName);
-    
+
     // Check if file already exists
     if (fs.existsSync(destPath)) {
       return {
@@ -4297,10 +3742,10 @@ ipcMain.handle('copy-model-file', async (event, sourcePath) => {
         error: 'A model with this name already exists'
       };
     }
-    
+
     // Copy file
     fs.copyFileSync(sourcePath, destPath);
-    
+
     return {
       success: true,
       destination: destPath,
@@ -4331,11 +3776,7 @@ ipcMain.handle('open-settings', async (event, tab) => {
 });
 
 ipcMain.handle('load-model', async (event, modelPath, backend) => {
-  try {
-    return await pythonBridge.loadModel(modelPath, backend);
-  } catch (error) {
-    throw error;
-  }
+  return await pythonBridge.loadModel(modelPath, backend);
 });
 
 ipcMain.handle('unload-model', async (event, modelId) => {
@@ -4351,11 +3792,7 @@ ipcMain.handle('unload-model', async (event, modelId) => {
 });
 
 ipcMain.handle('get-system-info', async () => {
-  try {
-    return await hardwareUtils.getHardwareInfo();
-  } catch (error) {
-    throw error;
-  }
+  return await hardwareUtils.getHardwareInfo();
 });
 
 // Preset Manager IPC handlers
@@ -4397,3 +3834,4 @@ ipcMain.handle('delete-preset', async (event, name) => {
 
 // Export for testing
 module.exports = { createWindow, createExpressServer };
+

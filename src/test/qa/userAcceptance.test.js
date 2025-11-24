@@ -15,9 +15,9 @@ describe('User Acceptance Testing - Simple Mode', () => {
     it('UAT-1.1: User can enter a simple prompt and get results', async () => {
       // User Story: As a casual user, I want to enter a simple prompt
       // and get high-quality results without understanding technical details
-      
+
       const userPrompt = 'anime girl with sword';
-      
+
       // Simulate prompt submission
       const mockPromptAnalysis = {
         style: 'anime',
@@ -25,33 +25,33 @@ describe('User Acceptance Testing - Simple Mode', () => {
         suggestedModels: ['sdxl-anime-v3.safetensors'],
         confidence: 0.95
       };
-      
+
       expect(mockPromptAnalysis.style).toBe('anime');
       expect(mockPromptAnalysis.suggestedModels.length).toBeGreaterThan(0);
     });
 
     it('UAT-1.2: System automatically selects anime models for anime prompts', async () => {
       const animePrompt = 'kawaii anime character';
-      
+
       const mockAnalysis = {
         style: 'anime',
         suggestedModels: ['sdxl-anime-v3.safetensors'],
         loras: ['kawaii-v2', 'anime-style-xl']
       };
-      
+
       expect(mockAnalysis.style).toBe('anime');
       expect(mockAnalysis.loras).toContain('kawaii-v2');
     });
 
     it('UAT-1.3: System automatically selects realistic models for photo prompts', async () => {
       const photoPrompt = 'professional portrait photo';
-      
+
       const mockAnalysis = {
         style: 'photorealistic',
         suggestedModels: ['realistic-vision-v5.safetensors'],
         hiresfix: true
       };
-      
+
       expect(mockAnalysis.style).toBe('photorealistic');
       expect(mockAnalysis.hiresfix).toBe(true);
     });
@@ -65,7 +65,7 @@ describe('User Acceptance Testing - Simple Mode', () => {
           seed: 42
         }
       };
-      
+
       expect(mockResults.images.length).toBeGreaterThan(0);
       expect(mockResults.metadata).toBeDefined();
     });
@@ -83,7 +83,7 @@ describe('User Acceptance Testing - Simple Mode', () => {
         type: 'KSampler',
         position: { x: 100, y: 100 }
       };
-      
+
       expect(mockNode.position).toBeDefined();
       expect(mockNode.type).toBe('KSampler');
     });
@@ -93,7 +93,7 @@ describe('User Acceptance Testing - Simple Mode', () => {
         source: { nodeId: 'node-1', slot: 'MODEL' },
         target: { nodeId: 'node-2', slot: 'MODEL' }
       };
-      
+
       // Validate connection types match
       expect(connection.source.slot).toBe(connection.target.slot);
     });
@@ -105,10 +105,10 @@ describe('User Acceptance Testing - Simple Mode', () => {
         nodes: [],
         connections: []
       };
-      
+
       const saved = JSON.stringify(workflow);
       const loaded = JSON.parse(saved);
-      
+
       expect(loaded.id).toBe(workflow.id);
       expect(loaded.name).toBe(workflow.name);
     });
@@ -125,7 +125,7 @@ describe('User Acceptance Testing - Resource Management', () => {
           available: 8192
         }
       };
-      
+
       expect(mockHardware.gpu.vram).toBeGreaterThan(0);
       expect(mockHardware.gpu.available).toBeLessThanOrEqual(mockHardware.gpu.vram);
     });
@@ -135,10 +135,10 @@ describe('User Acceptance Testing - Resource Management', () => {
         name: 'sdxl-base',
         vramRequired: 6144
       };
-      
+
       const availableVram = 8192;
       const canRun = model.vramRequired <= availableVram;
-      
+
       expect(canRun).toBe(true);
     });
 
@@ -147,10 +147,10 @@ describe('User Acceptance Testing - Resource Management', () => {
         name: 'large-model',
         vramRequired: 16384
       };
-      
+
       const availableVram = 8192;
       const canRun = model.vramRequired <= availableVram;
-      
+
       if (!canRun) {
         const options = ['cpu', 'cloud-gpu', 'smaller-model'];
         expect(options.length).toBeGreaterThan(0);
@@ -163,7 +163,7 @@ describe('User Acceptance Testing - Resource Management', () => {
         ram: 8192,
         cpu: 45
       };
-      
+
       expect(mockUsage.vram).toBeGreaterThan(0);
       expect(mockUsage.cpu).toBeLessThanOrEqual(100);
     });
@@ -175,14 +175,14 @@ describe('User Acceptance Testing - Model Management', () => {
     it('UAT-7.1: System offers to download unavailable models', async () => {
       const modelRequest = 'llama-3.2-3b';
       const isAvailable = false;
-      
+
       if (!isAvailable) {
         const downloadOffer = {
           model: modelRequest,
           source: 'huggingface',
           size: '2.5GB'
         };
-        
+
         expect(downloadOffer.model).toBe(modelRequest);
         expect(downloadOffer.source).toBeDefined();
       }
@@ -195,7 +195,7 @@ describe('User Acceptance Testing - Model Management', () => {
         downloaded: 1024,
         total: 2048
       };
-      
+
       expect(downloadProgress.progress).toBeGreaterThanOrEqual(0);
       expect(downloadProgress.progress).toBeLessThanOrEqual(100);
     });
@@ -206,7 +206,7 @@ describe('User Acceptance Testing - Model Management', () => {
         path: '/models/new-model.safetensors',
         integrated: true
       };
-      
+
       expect(downloadedModel.integrated).toBe(true);
     });
   });
@@ -216,7 +216,7 @@ describe('User Acceptance Testing - Multi-Modal Features', () => {
   describe('Requirement 18: Unified Multi-Modal Interface', () => {
     it('UAT-18.1: User can access separate sections for different content types', async () => {
       const sections = ['text', 'image', 'video', 'audio'];
-      
+
       expect(sections).toContain('text');
       expect(sections).toContain('image');
       expect(sections).toContain('video');
@@ -229,14 +229,14 @@ describe('User Acceptance Testing - Multi-Modal Features', () => {
         previousSection: 'text',
         sessionData: { userId: 'test-user' }
       };
-      
+
       expect(context.sessionData).toBeDefined();
     });
 
     it('UAT-18.3: Each section displays relevant model options', async () => {
       const imageModels = ['sd-1.5', 'sdxl', 'flux'];
-      const textModels = ['llama-3', 'mistral', 'gemini'];
-      
+      const textModels = ['llama-3.2', 'mistral', 'gemini'];
+
       expect(imageModels.length).toBeGreaterThan(0);
       expect(textModels.length).toBeGreaterThan(0);
     });
@@ -246,10 +246,10 @@ describe('User Acceptance Testing - Multi-Modal Features', () => {
     it('UAT-19.1: Help chatbot provides conversational interface', async () => {
       const chatbot = {
         available: true,
-        model: 'gemini-2.5-flash', // Updated to latest model (October 2025)
+        model: 'gemini-3-flash-preview', // Updated to latest model (November 2025)
         context: 'image-generation'
       };
-      
+
       expect(chatbot.available).toBe(true);
       expect(chatbot.context).toBeDefined();
     });
@@ -264,7 +264,7 @@ describe('User Acceptance Testing - Multi-Modal Features', () => {
           'Save your workflow'
         ]
       };
-      
+
       expect(helpResponse.section).toBe(currentSection);
       expect(helpResponse.suggestions.length).toBeGreaterThan(0);
     });
@@ -276,7 +276,7 @@ describe('User Acceptance Testing - Multi-Modal Features', () => {
           { label: 'Go to Image Section', link: '/image' }
         ]
       };
-      
+
       expect(helpResponse.actions.length).toBeGreaterThan(0);
       expect(helpResponse.actions[0].link).toBeDefined();
     });
@@ -287,14 +287,14 @@ describe('User Acceptance Testing - Security and Privacy', () => {
   describe('Requirement 16: Secure Data Handling', () => {
     it('UAT-16.1: API keys are stored securely', async () => {
       const apiKey = 'test-api-key-12345';
-      
+
       // Simulate secure storage
       const stored = {
         encrypted: true,
         keychain: 'os-native',
         value: '***encrypted***'
       };
-      
+
       expect(stored.encrypted).toBe(true);
       expect(stored.value).not.toBe(apiKey);
     });
@@ -305,7 +305,7 @@ describe('User Acceptance Testing - Security and Privacy', () => {
         offlineMode: true,
         telemetry: false
       };
-      
+
       expect(privacySettings.analytics).toBe(false);
       expect(privacySettings.offlineMode).toBe(true);
     });
@@ -316,7 +316,7 @@ describe('User Acceptance Testing - Security and Privacy', () => {
         encrypted: true,
         protocol: 'https'
       };
-      
+
       expect(cloudRequest.protocol).toBe('https');
       expect(cloudRequest.encrypted).toBe(true);
     });
@@ -331,7 +331,7 @@ describe('Beta Program Test Scenarios', () => {
       'mode-selection',
       'tutorial-completion'
     ];
-    
+
     expect(setupSteps).toContain('hardware-detection');
     expect(setupSteps).toContain('tutorial-completion');
   });
@@ -343,7 +343,7 @@ describe('Beta Program Test Scenarios', () => {
       completed: true,
       timeToComplete: 15000 // 15 seconds
     };
-    
+
     expect(firstGeneration.mode).toBe('simple');
     expect(firstGeneration.completed).toBe(true);
   });
@@ -354,7 +354,7 @@ describe('Beta Program Test Scenarios', () => {
       nodes: ['CheckpointLoader', 'CLIPTextEncode', 'KSampler', 'VAEDecode'],
       saved: true
     };
-    
+
     expect(workflow.mode).toBe('advanced');
     expect(workflow.nodes.length).toBeGreaterThan(0);
   });
@@ -366,7 +366,7 @@ describe('Beta Program Test Scenarios', () => {
       downloaded: true,
       used: true
     };
-    
+
     expect(modelDownload.downloaded).toBe(true);
     expect(modelDownload.used).toBe(true);
   });

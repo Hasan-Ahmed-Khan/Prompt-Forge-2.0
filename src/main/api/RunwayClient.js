@@ -1,7 +1,7 @@
 /**
  * RunwayClient - Runway ML API integration
  * Supports Gen-3 Alpha cinematic video generation
- * Updated: January 2025
+ * Updated: November 2025
  */
 
 const axios = require('axios');
@@ -10,19 +10,19 @@ const { EventEmitter } = require('events');
 class RunwayClient extends EventEmitter {
   constructor(options = {}) {
     super();
-    
+
     this.apiKey = options.apiKey || null;
     this.baseUrl = options.baseUrl || 'https://api.runwayml.com/v1';
     this.timeout = options.timeout || 300000; // 5 min for video generation
     this.defaultModel = options.defaultModel || 'gen3a_turbo';
-    
+
     // Cost tracking (per second of video)
     this.pricing = {
       'gen3a_turbo': { perSecond: 0.05 }, // Gen-3 Alpha Turbo
       'gen-3-alpha': { perSecond: 0.10 }, // Gen-3 Alpha standard
       'gen-2': { perSecond: 0.05 } // Gen-2 (legacy)
     };
-    
+
     this.totalCost = 0;
     this.requestCount = 0;
   }
@@ -51,7 +51,7 @@ class RunwayClient extends EventEmitter {
           timeout: 10000
         }
       );
-      
+
       return {
         valid: true,
         credits: response.data.credits

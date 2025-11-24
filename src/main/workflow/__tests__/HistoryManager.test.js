@@ -3,52 +3,56 @@
  * Tests the logic and structure without requiring native modules
  */
 
-const path = require('path');
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import path from 'path';
+
+// Mock better-sqlite3
+vi.mock('better-sqlite3', () => ({
+  default: vi.fn(() => ({
+    prepare: vi.fn(),
+    exec: vi.fn(),
+    pragma: vi.fn(),
+    close: vi.fn(),
+  })),
+}));
+
+// Mock electron app
+vi.mock('electron', () => ({
+  app: {
+    getPath: vi.fn((name) => {
+      if (name === 'userData') {
+        return '/mock/user/data';
+      }
+      return '/mock/data';
+    }),
+  },
+}));
 
 describe('HistoryManager', () => {
   let HistoryManager;
   let mockDb;
   let mockApp;
 
-  beforeEach(() => {
-    // Mock better-sqlite3
+  beforeEach(async () => {
+    // Import after mocks are set up
+    const module = await import('../HistoryManager.js');
+    HistoryManager = module.default || module.HistoryManager;
+    
     mockDb = {
-      prepare: jest.fn(),
-      exec: jest.fn(),
-      pragma: jest.fn(),
-      close: jest.fn(),
+      prepare: vi.fn(),
+      exec: vi.fn(),
+      pragma: vi.fn(),
+      close: vi.fn(),
     };
-
-    jest.mock('better-sqlite3', () => {
-      return jest.fn(() => mockDb);
-    });
-
-    // Mock electron app
-    mockApp = {
-      getPath: jest.fn((name) => {
-        if (name === 'userData') {
-          return '/mock/user/data';
-        }
-        return '/mock/data';
-      })
-    };
-
-    jest.mock('electron', () => ({
-      app: mockApp
-    }));
-
-    // Clear module cache and require fresh
-    jest.resetModules();
-    HistoryManager = require('../HistoryManager');
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Constructor', () => {
     it('should create instance with default options', () => {
-      const manager = new HistoryManager();
+      const manager = new HistoryManager({ dbPath: '/tmp/test.db' });
       
       expect(manager).toBeDefined();
       expect(manager.maxHistorySize).toBe(10000);
@@ -58,6 +62,7 @@ describe('HistoryManager', () => {
 
     it('should create instance with custom options', () => {
       const manager = new HistoryManager({
+        dbPath: '/tmp/test.db',
         maxHistorySize: 5000,
         autoCleanup: false,
         cleanupThreshold: 0.8,
@@ -69,7 +74,7 @@ describe('HistoryManager', () => {
     });
 
     it('should initialize statistics', () => {
-      const manager = new HistoryManager();
+      const manager = new HistoryManager({ dbPath: '/tmp/test.db' });
       
       expect(manager.stats).toEqual({
         totalItems: 0,
@@ -84,7 +89,7 @@ describe('HistoryManager', () => {
 
   describe('Statistics', () => {
     it('should return statistics', () => {
-      const manager = new HistoryManager();
+      const manager = new HistoryManager({ dbPath: '/tmp/test.db' });
       manager.stats = {
         totalItems: 10,
         totalCompleted: 8,
@@ -108,24 +113,27 @@ describe('HistoryManager', () => {
   });
 
   describe('Event Emitter', () => {
-    it('should emit events', (done) => {
-      const manager = new HistoryManager();
-      
-      manager.on('test-event', (data) => {
-        expect(data.test).toBe(true);
-        done();
-      });
+    it('should emit events', () => {
+      return new Promise((resolve) => {
+        const manager = new HistoryManager({ dbPath: '/tmp/test.db' });
+        
+        manager.on('test-event', (data) => {
+          expect(data.test).toBe(true);
+          resolve();
+        });
 
-      manager.emit('test-event', { test: true });
+        manager.emit('test-event', { test: true });
+      });
     });
   });
 });
 
 describe('HistoryManager Integration', () => {
-  it('should have all required methods', () => {
+  it('should have all required methods', async () => {
     // This test validates the API surface without running the code
-    const HistoryManager = require('../HistoryManager');
-    const manager = new HistoryManager();
+    const module = await import('../HistoryManager.js');
+    const HistoryManager = module.default || module.HistoryManager;
+    const manager = new HistoryManager({ dbPath: '/tmp/test.db' });
 
     // Core methods
     expect(typeof manager.initialize).toBe('function');

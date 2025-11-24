@@ -1,0 +1,12 @@
+{
+  "id": "cbcc0b4d-1485-4d6e-893d-595327510530",
+  "name": "Test Project",
+  "description": "A test project",
+  "createdAt": "2025-11-18T10:57:19.806Z",
+  "updatedAt": "2025-11-18T10:57:19.806Z",
+  "tags": [
+    "test",
+    "demo"
+  ],
+  "metadata": {}
+}

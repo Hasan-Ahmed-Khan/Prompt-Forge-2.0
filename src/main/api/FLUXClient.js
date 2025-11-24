@@ -1,7 +1,7 @@
 /**
  * FLUXClient - Black Forest Labs FLUX API integration
  * Supports FLUX.1 [pro/dev/turbo] models
- * Updated: January 2025
+ * Updated: November 2025
  */
 
 const axios = require('axios');
@@ -10,19 +10,19 @@ const { EventEmitter } = require('events');
 class FLUXClient extends EventEmitter {
   constructor(options = {}) {
     super();
-    
+
     this.apiKey = options.apiKey || null;
     this.baseUrl = options.baseUrl || 'https://api.bfl.ml/v1';
     this.timeout = options.timeout || 120000;
     this.defaultModel = options.defaultModel || 'flux-1-pro';
-    
+
     // Cost tracking (per image)
     this.pricing = {
       'flux-1-pro': 0.055, // FLUX.1 Pro
       'flux-1-dev': 0.025, // FLUX.1 Dev
       'flux-1-schnell': 0.003 // FLUX.1 Turbo/Schnell (fast)
     };
-    
+
     this.totalCost = 0;
     this.requestCount = 0;
   }
@@ -52,7 +52,7 @@ class FLUXClient extends EventEmitter {
           timeout: 10000
         }
       );
-      
+
       return { valid: true };
     } catch (error) {
       if (error.response?.status === 401) {

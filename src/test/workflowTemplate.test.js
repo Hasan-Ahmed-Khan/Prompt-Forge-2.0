@@ -32,11 +32,28 @@ describe('WorkflowTemplateManager', () => {
 
   beforeEach(() => {
     nodeRegistry = new NodeRegistry();
-    nodeRegistry.initialize();
+    
+    // Load nodes into registry so validation works
+    const nodesPath = path.join(__dirname, '../main/workflow/nodes');
+    nodeRegistry.loadNodesFromDirectory(nodesPath);
     
     validator = new WorkflowValidator(nodeRegistry);
     templateManager = new WorkflowTemplateManager(validator, null);
-    templateManager.initialize();
+    
+    // Manually set paths to avoid electron app dependency
+    const testDataDir = path.join(__dirname, 'test-data', 'workflow-data');
+    templateManager.templatesDir = path.join(testDataDir, 'templates');
+    templateManager.dbPath = path.join(testDataDir, 'workflow-templates.db');
+    
+    // Create directories
+    if (!fs.existsSync(templateManager.templatesDir)) {
+      fs.mkdirSync(templateManager.templatesDir, { recursive: true });
+    }
+    
+    // Initialize database
+    const Database = require('better-sqlite3');
+    templateManager.db = new Database(templateManager.dbPath);
+    templateManager.createTables();
 
     // Sample workflow
     testWorkflow = {

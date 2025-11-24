@@ -1,0 +1,12 @@
+{
+  "id": "5299caba-143e-4185-9fe4-8df81a4d9872",
+  "name": "Test Project",
+  "description": "A test project",
+  "createdAt": "2025-11-18T11:03:12.690Z",
+  "updatedAt": "2025-11-18T11:03:12.690Z",
+  "tags": [
+    "test",
+    "demo"
+  ],
+  "metadata": {}
+}

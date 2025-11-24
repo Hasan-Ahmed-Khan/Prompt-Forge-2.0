@@ -85,13 +85,14 @@ const VideoToFramesNode = require('./crossmodal/VideoToFramesNode');
 const AudioToTextNode = require('./crossmodal/AudioToTextNode');
 
 // NEW: Import comprehensive ComfyUI nodes from src/main/nodes
-const schedulers = require('./schedulers');
-const textNodes = require('./text');
-const postprocessing = require('./postprocessing');
-const outputNodes = require('./output');
-const batchNodes = require('./batch');
-const mathNodes = require('./math');
-const preprocessors = require('./preprocessors');
+// These directories were removed during cleanup - import directly from src/main/nodes
+const schedulers = require('../../nodes/schedulers');
+const textNodes = require('../../nodes/text');
+const postprocessing = require('../../nodes/postprocessing');
+const outputNodes = require('../../nodes/output');
+const batchNodes = require('../../nodes/batch');
+const mathNodes = require('../../nodes/math');
+const preprocessors = require('../../nodes/preprocessors');
 
 /**
  * All available nodes organized by category

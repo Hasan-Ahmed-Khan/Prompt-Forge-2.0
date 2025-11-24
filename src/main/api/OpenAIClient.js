@@ -11,16 +11,16 @@ const fs = require('fs');
 class OpenAIClient extends EventEmitter {
   constructor(options = {}) {
     super();
-    
+
     this.apiKey = options.apiKey || null;
     this.baseUrl = options.baseUrl || 'https://api.openai.com/v1';
     this.timeout = options.timeout || 60000;
     this.defaultModel = options.defaultModel || 'gpt-4o-mini';
     this.realtimeEnabled = options.realtimeEnabled || false; // Realtime API (WebRTC/WebSocket)
     this.organization = options.organization || null;
-    
+
     // Cost tracking (per 1M tokens for text, per image/minute for media)
-    // Updated: January 2025
+    // Updated: November 2025
     this.pricing = {
       // Latest Text models (2025)
       'gpt-5': { input: 10.00, output: 30.00 }, // 2025 release
@@ -44,7 +44,7 @@ class OpenAIClient extends EventEmitter {
       'tts-1': { per1MChars: 15.00 },
       'tts-1-hd': { per1MChars: 30.00 }
     };
-    
+
     this.totalCost = 0;
     this.requestCount = 0;
   }
@@ -71,11 +71,11 @@ class OpenAIClient extends EventEmitter {
       'Authorization': `Bearer ${this.apiKey}`,
       'Content-Type': 'application/json'
     };
-    
+
     if (this.organization) {
       headers['OpenAI-Organization'] = this.organization;
     }
-    
+
     return headers;
   }
 
@@ -95,7 +95,7 @@ class OpenAIClient extends EventEmitter {
           timeout: 10000
         }
       );
-      
+
       return {
         valid: true,
         models: response.data.data || []
@@ -212,12 +212,12 @@ class OpenAIClient extends EventEmitter {
       };
     } catch (error) {
       console.error('[OpenAIClient] Generation failed:', error.message);
-      
+
       if (error.response?.data) {
         const errorData = error.response.data;
         throw new Error(`OpenAI API error: ${errorData.error?.message || error.message}`);
       }
-      
+
       throw new Error(`Generation failed: ${error.message}`);
     }
   }
@@ -273,26 +273,26 @@ class OpenAIClient extends EventEmitter {
         response.data.on('data', (chunk) => {
           try {
             const lines = chunk.toString().split('\n').filter(line => line.trim());
-            
+
             for (const line of lines) {
               if (line.startsWith('data: ')) {
                 const data = line.slice(6);
-                
+
                 if (data === '[DONE]') {
                   continue;
                 }
-                
+
                 const parsed = JSON.parse(data);
                 const delta = parsed.choices[0]?.delta;
-                
+
                 if (delta?.content) {
                   fullText += delta.content;
                   outputTokens++; // Approximate
-                  
+
                   if (onToken) {
                     onToken(delta.content);
                   }
-                  
+
                   this.emit('token', { text: delta.content, model });
                 }
               }
@@ -305,7 +305,7 @@ class OpenAIClient extends EventEmitter {
         response.data.on('end', () => {
           // Estimate input tokens (rough approximation)
           inputTokens = Math.ceil(prompt.length / 4);
-          
+
           const cost = this.calculateTextCost(model, inputTokens, outputTokens);
           this.totalCost += cost;
           this.requestCount++;
@@ -478,12 +478,12 @@ class OpenAIClient extends EventEmitter {
       };
     } catch (error) {
       console.error('[OpenAIClient] Image generation failed:', error.message);
-      
+
       if (error.response?.data) {
         const errorData = error.response.data;
         throw new Error(`OpenAI API error: ${errorData.error?.message || error.message}`);
       }
-      
+
       throw new Error(`Image generation failed: ${error.message}`);
     }
   }
@@ -500,17 +500,17 @@ class OpenAIClient extends EventEmitter {
       const formData = new FormData();
       formData.append('file', fs.createReadStream(audioFilePath));
       formData.append('model', options.model || 'whisper-1');
-      
+
       if (options.language) {
         formData.append('language', options.language);
       }
-      
+
       if (options.prompt) {
         formData.append('prompt', options.prompt);
       }
-      
+
       formData.append('response_format', options.responseFormat || 'json');
-      
+
       if (options.temperature !== undefined) {
         formData.append('temperature', options.temperature);
       }
@@ -657,12 +657,12 @@ class OpenAIClient extends EventEmitter {
       };
     } catch (error) {
       console.error('[OpenAIClient] Chat failed:', error.message);
-      
+
       // Enhanced error messages
       if (error.response) {
         const statusCode = error.response.status;
         const errorData = error.response.data;
-        
+
         if (statusCode === 401) {
           throw new Error('Invalid OpenAI API key. Please check your API key in Settings.');
         } else if (statusCode === 429) {
@@ -687,10 +687,10 @@ class OpenAIClient extends EventEmitter {
    */
   calculateTextCost(model, inputTokens, outputTokens) {
     const pricing = this.pricing[model] || this.pricing['gpt-4o-mini'];
-    
+
     const inputCost = (inputTokens / 1000000) * pricing.input;
     const outputCost = (outputTokens / 1000000) * pricing.output;
-    
+
     return inputCost + outputCost;
   }
 
@@ -700,7 +700,7 @@ class OpenAIClient extends EventEmitter {
   calculateImageCost(model, size, count = 1) {
     const pricing = this.pricing[model];
     if (!pricing) return 0;
-    
+
     const pricePerImage = pricing[size] || pricing['1024x1024'];
     return pricePerImage * count;
   }
@@ -711,7 +711,7 @@ class OpenAIClient extends EventEmitter {
   calculateTTSCost(model, characterCount) {
     const pricing = this.pricing[model];
     if (!pricing) return 0;
-    
+
     return (characterCount / 1000000) * pricing.per1MChars;
   }
 

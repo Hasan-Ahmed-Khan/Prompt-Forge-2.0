@@ -12,7 +12,6 @@ describe('WorkflowOptimizer', () => {
 
   beforeEach(() => {
     nodeRegistry = new NodeRegistry();
-    nodeRegistry.initialize();
     optimizer = new WorkflowOptimizer(nodeRegistry);
   });
 

@@ -11,6 +11,24 @@ class ImageYUVToRGBNode extends ComfyNode {
   static type = 'ImageYUVToRGB';
   static category = 'image/batch';
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        Y: ['IMAGE'],
+        U: ['IMAGE'],
+        V: ['IMAGE']
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE'];
+  }
+
+  static get CATEGORY() {
+    return 'image/batch';
+  }
+
   static getInputSpec() {
     return {
       required: {

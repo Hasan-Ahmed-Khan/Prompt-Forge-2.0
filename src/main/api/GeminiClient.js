@@ -13,25 +13,53 @@ class GeminiClient extends EventEmitter {
     this.apiKey = options.apiKey || null;
     this.baseUrl = options.baseUrl || 'https://generativelanguage.googleapis.com/v1beta';
     this.timeout = options.timeout || 60000;
-    this.defaultModel = options.defaultModel || 'gemini-2.5-flash';
+    this.defaultModel = options.defaultModel || 'gemini-3-flash-preview';
     this.liveApiEnabled = options.liveApiEnabled || false; // Live API (voice/video)
+    this.enableCaching = options.enableCaching !== false; // Enable by default
 
-    // Cost tracking (per 1M tokens) - Updated January 2025
+    // Cost tracking (per 1M tokens) - Updated November 2025
     this.pricing = {
-      // Latest Gemini 2.5 models (100K+ multimodal context)
-      'gemini-2.5-pro': { input: 1.25, output: 5.00, contextWindow: 100000 },
-      'gemini-2.5-flash': { input: 0.075, output: 0.30, contextWindow: 100000 },
-      'gemini-2.5-flash-lite': { input: 0.04, output: 0.15, contextWindow: 100000 },
+      // Latest Gemini 3 models (November 2025)
+      'gemini-3-pro-preview': { input: 1.25, output: 5.00, cached: 0.3125, contextWindow: 2000000 },
+      'gemini-3-flash-preview': { input: 0.075, output: 0.30, cached: 0.01875, contextWindow: 2000000 },
+      // Gemini 2.5 models (100K+ multimodal context)
+      'gemini-2.5-pro': { input: 1.25, output: 5.00, cached: 0.3125, contextWindow: 100000 },
+      'gemini-2.5-flash': { input: 0.075, output: 0.30, cached: 0.01875, contextWindow: 100000 },
+      'gemini-2.5-flash-lite': { input: 0.04, output: 0.15, cached: 0.01, contextWindow: 100000 },
       // Gemini 1.5 models (still supported)
-      'gemini-1.5-pro': { input: 1.25, output: 5.00, contextWindow: 100000 },
-      'gemini-1.5-pro-002': { input: 1.25, output: 5.00, contextWindow: 100000 },
-      'gemini-1.5-flash': { input: 0.075, output: 0.30, contextWindow: 100000 },
-      'gemini-1.5-flash-002': { input: 0.075, output: 0.30, contextWindow: 100000 },
-      'gemini-1.5-flash-8b': { input: 0.0375, output: 0.15, contextWindow: 100000 },
-      // Flash preview image endpoints DEPRECATED (ending Oct 2025)
-      // Legacy models (deprecated)
-      'gemini-1.0-pro': { input: 0.50, output: 1.50, contextWindow: 32000 },
-      'gemini-1.0-pro-vision': { input: 0.50, output: 1.50, contextWindow: 32000 }
+      'gemini-1.5-pro': { input: 1.25, output: 5.00, cached: 0.3125, contextWindow: 100000 },
+      'gemini-1.5-pro-002': { input: 1.25, output: 5.00, cached: 0.3125, contextWindow: 100000 },
+      'gemini-1.5-flash': { input: 0.075, output: 0.30, cached: 0.01875, contextWindow: 100000 },
+      'gemini-1.5-flash-002': { input: 0.075, output: 0.30, cached: 0.01875, contextWindow: 100000 },
+      'gemini-1.5-flash-8b': { input: 0.0375, output: 0.15, cached: 0.009375, contextWindow: 100000 },
+      // Legacy models (deprecated - no caching)
+      'gemini-1.0-pro': { input: 0.50, output: 1.50, cached: 0, contextWindow: 32000 },
+      'gemini-1.0-pro-vision': { input: 0.50, output: 1.50, cached: 0, contextWindow: 32000 }
+    };
+
+    // Minimum token thresholds for implicit caching (per model)
+    this.cachingThresholds = {
+      'gemini-3-pro-preview': 2048,
+      'gemini-3-flash-preview': 1024,
+      'gemini-2.5-pro': 4096,
+      'gemini-2.5-flash': 1024,
+      'gemini-2.5-flash-lite': 1024,
+      'gemini-1.5-pro': 4096,
+      'gemini-1.5-pro-002': 4096,
+      'gemini-1.5-flash': 1024,
+      'gemini-1.5-flash-002': 1024,
+      'gemini-1.5-flash-8b': 1024
+    };
+
+    // Explicit cache storage (conversationId -> cacheInfo)
+    this.explicitCaches = new Map();
+
+    // Cache statistics
+    this.cacheStats = {
+      hits: 0,
+      misses: 0,
+      tokensSaved: 0,
+      costSaved: 0
     };
 
     this.totalCost = 0;
@@ -400,7 +428,7 @@ class GeminiClient extends EventEmitter {
   }
 
   /**
-   * Chat with conversation context
+   * Chat with conversation context (with intelligent caching)
    */
   async chat(messages, options = {}) {
     if (!this.apiKey) {
@@ -408,10 +436,25 @@ class GeminiClient extends EventEmitter {
     }
 
     const model = options.model || this.defaultModel;
+    const conversationId = options.conversationId || 'default';
+    const useExplicitCache = this.enableCaching && options.useExplicitCache !== false;
 
     try {
+      let cachedContentName = null;
+      let contentsToSend = messages;
+
+      // Attempt to use explicit caching for long conversations
+      if (useExplicitCache && messages.length > 5) {
+        const cacheResult = await this.manageExplicitCache(conversationId, model, messages, options);
+        if (cacheResult.cached) {
+          cachedContentName = cacheResult.cacheName;
+          contentsToSend = cacheResult.recentMessages;
+          console.log(`[GeminiClient] Using cached context: ${cachedContentName}`);
+        }
+      }
+
       // Convert messages to Gemini format
-      const contents = messages.map(msg => ({
+      const contents = contentsToSend.map(msg => ({
         role: msg.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: msg.content }]
       }));
@@ -425,6 +468,11 @@ class GeminiClient extends EventEmitter {
           maxOutputTokens: options.maxTokens || 2048
         }
       };
+
+      // Add cached content reference if available
+      if (cachedContentName) {
+        requestBody.cachedContent = cachedContentName;
+      }
 
       if (options.systemInstruction) {
         requestBody.systemInstruction = {
@@ -449,10 +497,24 @@ class GeminiClient extends EventEmitter {
       const text = candidate.content.parts.map(p => p.text).join('');
       const usage = response.data.usageMetadata || {};
 
-      const cost = this.calculateCost(
+      // Track cache hits from implicit or explicit caching
+      const cachedTokens = usage.cachedContentTokenCount || 0;
+      if (cachedTokens > 0) {
+        this.cacheStats.hits++;
+        this.cacheStats.tokensSaved += cachedTokens;
+        const pricing = this.pricing[model] || this.pricing['gemini-1.5-flash'];
+        const savedCost = (cachedTokens / 1000000) * (pricing.input - pricing.cached);
+        this.cacheStats.costSaved += savedCost;
+        console.log(`[GeminiClient] Cache hit! Saved ${cachedTokens} tokens ($${savedCost.toFixed(4)})`);
+      } else {
+        this.cacheStats.misses++;
+      }
+
+      const cost = this.calculateCostWithCache(
         model,
         usage.promptTokenCount || 0,
-        usage.candidatesTokenCount || 0
+        usage.candidatesTokenCount || 0,
+        cachedTokens
       );
 
       this.totalCost += cost;
@@ -467,19 +529,21 @@ class GeminiClient extends EventEmitter {
         usage: {
           promptTokens: usage.promptTokenCount || 0,
           completionTokens: usage.candidatesTokenCount || 0,
-          totalTokens: usage.totalTokenCount || 0
+          totalTokens: usage.totalTokenCount || 0,
+          cachedTokens: cachedTokens
         },
         cost,
-        model
+        model,
+        cacheUsed: cachedTokens > 0
       };
     } catch (error) {
       console.error('[GeminiClient] Chat failed:', error.message);
-      
+
       // Enhanced error messages
       if (error.response) {
         const statusCode = error.response.status;
         const errorData = error.response.data;
-        
+
         if (statusCode === 401 || statusCode === 403) {
           throw new Error('Invalid Gemini API key. Please check your API key in Settings.');
         } else if (statusCode === 429) {
@@ -498,7 +562,195 @@ class GeminiClient extends EventEmitter {
   }
 
   /**
-   * Calculate cost based on token usage
+   * Manage explicit cache for a conversation
+   * Creates or updates cache for older messages, returns recent messages to send
+   */
+  async manageExplicitCache(conversationId, model, messages, options = {}) {
+    const threshold = this.cachingThresholds[model] || 4096;
+    const cacheWindow = options.cacheWindow || Math.floor(messages.length * 0.7); // Cache 70% of history
+
+    // Don't cache if conversation is too short
+    if (messages.length < 6 || cacheWindow < 3) {
+      return { cached: false, recentMessages: messages };
+    }
+
+    try {
+      const messagesToCache = messages.slice(0, cacheWindow);
+      const recentMessages = messages.slice(cacheWindow);
+
+      // Estimate tokens (rough: 4 chars ≈ 1 token)
+      const estimatedTokens = messagesToCache.reduce((sum, msg) =>
+        sum + Math.ceil(msg.content.length / 4), 0
+      );
+
+      // Only create cache if we meet minimum threshold
+      if (estimatedTokens < threshold) {
+        console.log(`[GeminiClient] Skipping cache: ${estimatedTokens} tokens < ${threshold} threshold`);
+        return { cached: false, recentMessages: messages };
+      }
+
+      const cacheKey = `${conversationId}-${model}`;
+      const existingCache = this.explicitCaches.get(cacheKey);
+
+      // Check if we need to update or create cache
+      const needsUpdate = !existingCache ||
+        existingCache.messageCount !== messagesToCache.length ||
+        Date.now() - existingCache.createdAt > 3600000; // 1 hour
+
+      if (needsUpdate) {
+        // Create new cache
+        const cacheData = await this.createExplicitCache(model, messagesToCache, options);
+
+        if (cacheData) {
+          this.explicitCaches.set(cacheKey, {
+            name: cacheData.name,
+            messageCount: messagesToCache.length,
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 3600000 // 1 hour TTL
+          });
+
+          console.log(`[GeminiClient] Created cache: ${cacheData.name} (${estimatedTokens} tokens)`);
+
+          return {
+            cached: true,
+            cacheName: cacheData.name,
+            recentMessages: recentMessages
+          };
+        }
+      } else {
+        // Use existing cache
+        return {
+          cached: true,
+          cacheName: existingCache.name,
+          recentMessages: recentMessages
+        };
+      }
+    } catch (error) {
+      console.error('[GeminiClient] Cache management failed:', error.message);
+    }
+
+    // Fallback: no caching
+    return { cached: false, recentMessages: messages };
+  }
+
+  /**
+   * Create explicit cache via Gemini API
+   */
+  async createExplicitCache(model, messages, options = {}) {
+    try {
+      const contents = messages.map(msg => ({
+        role: msg.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: msg.content }]
+      }));
+
+      const cacheBody = {
+        model: `models/${model}`,
+        contents: contents,
+        ttl: options.cacheTTL || '3600s' // 1 hour default
+      };
+
+      if (options.systemInstruction) {
+        cacheBody.systemInstruction = {
+          parts: [{ text: options.systemInstruction }]
+        };
+      }
+
+      const response = await axios.post(
+        `${this.baseUrl}/cachedContents`,
+        cacheBody,
+        {
+          params: { key: this.apiKey },
+          timeout: this.timeout
+        }
+      );
+
+      return {
+        name: response.data.name,
+        expireTime: response.data.expireTime
+      };
+    } catch (error) {
+      console.error('[GeminiClient] Failed to create cache:', error.message);
+      return null;
+    }
+  }
+
+  /**
+   * Delete explicit cache
+   */
+  async deleteExplicitCache(cacheName) {
+    try {
+      await axios.delete(
+        `${this.baseUrl}/${cacheName}`,
+        {
+          params: { key: this.apiKey },
+          timeout: this.timeout
+        }
+      );
+      console.log(`[GeminiClient] Deleted cache: ${cacheName}`);
+      return true;
+    } catch (error) {
+      console.error('[GeminiClient] Failed to delete cache:', error.message);
+      return false;
+    }
+  }
+
+  /**
+   * Clear all cached content for a conversation
+   */
+  async clearConversationCache(conversationId, model = null) {
+    const cacheKey = model ? `${conversationId}-${model}` : null;
+
+    if (cacheKey && this.explicitCaches.has(cacheKey)) {
+      const cache = this.explicitCaches.get(cacheKey);
+      await this.deleteExplicitCache(cache.name);
+      this.explicitCaches.delete(cacheKey);
+    } else if (!model) {
+      // Clear all caches for this conversation
+      const keysToDelete = [];
+      for (const [key, cache] of this.explicitCaches.entries()) {
+        if (key.startsWith(conversationId)) {
+          await this.deleteExplicitCache(cache.name);
+          keysToDelete.push(key);
+        }
+      }
+      keysToDelete.forEach(key => this.explicitCaches.delete(key));
+    }
+  }
+
+  /**
+   * Get cache statistics
+   */
+  getCacheStats() {
+    return {
+      ...this.cacheStats,
+      activeCaches: this.explicitCaches.size,
+      hitRate: this.cacheStats.hits + this.cacheStats.misses > 0
+        ? (this.cacheStats.hits / (this.cacheStats.hits + this.cacheStats.misses)) * 100
+        : 0
+    };
+  }
+
+  /**
+   * Calculate cost with cache consideration
+   */
+  calculateCostWithCache(model, inputTokens, outputTokens, cachedTokens = 0) {
+    const pricing = this.pricing[model] || this.pricing['gemini-1.5-flash'];
+
+    // Cached tokens are charged at 75% discount
+    const cachedCost = (cachedTokens / 1000000) * pricing.cached;
+
+    // Regular input tokens (non-cached)
+    const regularInputTokens = Math.max(0, inputTokens - cachedTokens);
+    const inputCost = (regularInputTokens / 1000000) * pricing.input;
+
+    // Output tokens
+    const outputCost = (outputTokens / 1000000) * pricing.output;
+
+    return cachedCost + inputCost + outputCost;
+  }
+
+  /**
+   * Calculate cost based on token usage (legacy method, kept for compatibility)
    */
   calculateCost(model, inputTokens, outputTokens) {
     const pricing = this.pricing[model] || this.pricing['gemini-1.5-flash'];

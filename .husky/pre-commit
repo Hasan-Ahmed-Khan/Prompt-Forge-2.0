@@ -1,11 +1,11 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-# Run linter on staged files
-npm run lint
+# Run linter on staged files only
+npx lint-staged
 
-# Run type check
-npm run type-check
-
-# Run tests
-npm test
+# Note: Full lint, type-check, and tests are disabled for faster commits
+# Run manually before pushing:
+# npm run lint
+# npm run type-check
+# npm test

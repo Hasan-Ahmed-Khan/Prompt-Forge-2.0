@@ -10,13 +10,13 @@ const FormData = require('form-data');
 class StabilityAIClient extends EventEmitter {
   constructor(options = {}) {
     super();
-    
+
     this.apiKey = options.apiKey || null;
     this.baseUrl = options.baseUrl || 'https://api.stability.ai/v1';
     this.timeout = options.timeout || 120000; // Longer timeout for image generation
     this.defaultEngine = options.defaultEngine || 'stable-diffusion-xl-1024-v1-0';
-    
-    // Cost tracking (per image) - Updated January 2025 (pricing updated Aug 2025)
+
+    // Cost tracking (per image) - Updated November 2025 (pricing updated Aug 2025)
     this.pricing = {
       // SDXL models (current generation)
       'stable-diffusion-xl-1024-v1-0': 0.040,
@@ -42,7 +42,7 @@ class StabilityAIClient extends EventEmitter {
       // 'stable-diffusion-512-v2-1': DEPRECATED,
       // 'stable-diffusion-v2-1': DEPRECATED
     };
-    
+
     this.totalCost = 0;
     this.requestCount = 0;
   }
@@ -81,7 +81,7 @@ class StabilityAIClient extends EventEmitter {
           timeout: 10000
         }
       );
-      
+
       return {
         valid: true,
         credits: response.data.credits
@@ -204,12 +204,12 @@ class StabilityAIClient extends EventEmitter {
       };
     } catch (error) {
       console.error('[StabilityAIClient] Image generation failed:', error.message);
-      
+
       if (error.response?.data) {
         const errorData = error.response.data;
         throw new Error(`Stability AI error: ${errorData.message || error.message}`);
       }
-      
+
       throw new Error(`Image generation failed: ${error.message}`);
     }
   }
@@ -293,11 +293,11 @@ class StabilityAIClient extends EventEmitter {
     try {
       const formData = new FormData();
       formData.append('image', image);
-      
+
       if (options.width) {
         formData.append('width', options.width);
       }
-      
+
       if (options.height) {
         formData.append('height', options.height);
       }

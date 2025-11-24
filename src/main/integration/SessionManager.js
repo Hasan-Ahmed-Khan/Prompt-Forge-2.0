@@ -9,10 +9,11 @@ const { app } = require('electron');
 const { v4: uuidv4 } = require('uuid');
 
 class SessionManager {
-  constructor(services) {
+  constructor(services, options = {}) {
     this.workflowService = services.workflowService;
     this.backwardCompatibility = services.backwardCompatibility;
-    this.sessionsPath = path.join(app.getPath('userData'), 'sessions');
+    const userDataPath = options.userDataPath || (app && app.getPath ? app.getPath('userData') : './test-data');
+    this.sessionsPath = options.sessionsPath || path.join(userDataPath, 'sessions');
     this.sessions = new Map();
     this.activeSessionId = null;
     

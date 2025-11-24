@@ -11,6 +11,26 @@ class ColorCorrectNode {
     this.type = ColorCorrectNode.type;
   }
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        image: ['IMAGE'],
+        brightness: ['FLOAT', { default: 0.0, min: -1.0, max: 1.0, step: 0.01 }],
+        contrast: ['FLOAT', { default: 1.0, min: 0.0, max: 2.0, step: 0.01 }],
+        saturation: ['FLOAT', { default: 1.0, min: 0.0, max: 2.0, step: 0.01 }],
+        hue: ['FLOAT', { default: 0.0, min: -180.0, max: 180.0, step: 1.0 }]
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE'];
+  }
+
+  static get CATEGORY() {
+    return 'image/postprocessing';
+  }
+
   static getInputs() {
     return {
       required: {

@@ -346,7 +346,7 @@ function ModelsStep({ setupData, updateSetupData, loading, setLoading, discovere
       if (!window.electron || !window.electron.ipcRenderer) {
         throw new Error('Electron IPC not available');
       }
-      const models = await window.electron.ipcRenderer.invoke('scan-models');
+      const models = await window.electron.ipcRenderer.invoke('modelManager:scanModels');
       setDiscoveredModels(models || []);
       updateSetupData('modelsDiscovered', true);
       updateSetupData('discoveredModels', models || []);

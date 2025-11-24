@@ -77,43 +77,6 @@ if (validation.valid) {
   console.log('✓ API key is valid');
 } else {
   console.log('✗ Invalid API key:', validation.error);
-}
-```
-
-### 3. Generate Text
-
-```javascript
-// Simple text generation - Updated October 2025
-const result = await apiManager.generateText(
-  'openai',
-  'Write a haiku about coding',
-  {
-    model: 'gpt-4o-mini', // Latest affordable model
-    // Other options: 'gpt-5', 'gpt-5-instant', 'gpt-4.1', 'o1', 'o1-mini'
-    temperature: 0.7,
-    maxTokens: 100
-  }
-);
-
-console.log(result.text);
-console.log(`Cost: $${result.cost.toFixed(4)}`);
-```
-
-### 4. Streaming Generation
-
-```javascript
-// Generate with streaming (for real-time display) - Updated October 2025
-const result = await apiManager.generateTextStream(
-  'gemini',
-  'Explain quantum computing in simple terms',
-  {
-    model: 'gemini-2.5-flash', // Latest fast model
-    // Other options: 'gemini-2.5-pro', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-exp'
-    temperature: 0.7
-  },
-  (token) => {
-    // Called for each token - update UI in real-time
-    process.stdout.write(token);
   }
 );
 
@@ -135,37 +98,6 @@ const result = await apiManager.analyzeImage(
   base64Image,
   'Describe this image in detail',
   {
-    model: 'claude-3-5-sonnet-20241022'
-  }
-);
-
-console.log(result.description);
-console.log(`Cost: $${result.cost.toFixed(4)}`);
-```
-
-### 6. Generate Images
-
-```javascript
-// Generate image with DALL-E
-const result = await apiManager.generateImage(
-  'openai',
-  'A futuristic city at sunset, cyberpunk style',
-  {
-    model: 'dall-e-3',
-    size: '1024x1024',
-    quality: 'standard'
-  }
-);
-
-console.log('Image URL:', result.images[0].url);
-console.log(`Cost: $${result.cost.toFixed(4)}`);
-
-// Generate with Stability AI - Updated October 2025
-const result2 = await apiManager.generateImage(
-  'stabilityai',
-  'A majestic dragon in the mountains',
-  {
-    engine: 'stable-diffusion-3-5-large', // Latest highest quality model
     // Other options: 'stable-diffusion-3-5-large-turbo', 'stable-diffusion-3-medium', 'sd3-turbo'
     width: 1024,
     height: 1024,
@@ -237,7 +169,7 @@ const openaiCost = apiManager.estimateCost('openai', 'text', 'gpt-4o-mini', {
   outputTokens: 2000
 });
 
-const geminiCost = apiManager.estimateCost('gemini', 'text', 'gemini-1.5-flash', {
+const geminiCost = apiManager.estimateCost('gemini', 'text', 'gemini-3-flash-preview', {
   inputTokens: 1000,
   outputTokens: 2000
 });
@@ -342,9 +274,9 @@ ipcMain.handle('api:exportUsage', async (event, format) => {
 
 ### For Text Generation
 
-**Cheapest:** Gemini 1.5 Flash ($0.075/$0.30 per 1M tokens)
+**Cheapest:** Gemini 3 Flash Preview ($0.075/$0.30 per 1M tokens)
 - Best for: High-volume, simple tasks
-- Speed: Very fast
+- Speed: Ultra fast
 - Quality: Good
 
 **Balanced:** OpenAI GPT-4o-mini ($0.150/$0.600 per 1M tokens)
@@ -352,14 +284,14 @@ ipcMain.handle('api:exportUsage', async (event, format) => {
 - Speed: Fast
 - Quality: Very good
 
-**Best Quality:** Claude 3.5 Sonnet ($3.00/$15.00 per 1M tokens)
+**Best Quality:** Claude 3.5 Opus ($15.00/$75.00 per 1M tokens)
 - Best for: Complex reasoning, long context
 - Speed: Moderate
-- Quality: Excellent
+- Quality: Unmatched
 
 ### For Image Analysis
 
-**Cheapest:** Gemini 1.5 Flash
+**Cheapest:** Gemini 3 Flash Preview
 **Best Quality:** Claude 3.5 Sonnet or GPT-4o
 
 ### For Image Generation

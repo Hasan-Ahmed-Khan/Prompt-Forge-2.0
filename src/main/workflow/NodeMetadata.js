@@ -32,12 +32,14 @@ function generateNodeMetadata(className, nodeClass) {
   // Parse outputs
   const returnTypes = nodeClass.RETURN_TYPES || [];
   const returnNames = nodeClass.RETURN_NAMES || [];
-  const outputs = returnTypes.map((type, index) => ({
-    name: returnNames[index] || `output_${index}`,
-    type: type,
-    color: getTypeColor(type),
-    index,
-  }));
+  const outputs = Array.isArray(returnTypes) 
+    ? returnTypes.map((type, index) => ({
+        name: returnNames[index] || `output_${index}`,
+        type: type,
+        color: getTypeColor(type),
+        index,
+      }))
+    : [];
   
   return {
     className,

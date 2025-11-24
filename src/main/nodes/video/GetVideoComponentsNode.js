@@ -5,6 +5,26 @@ class GetVideoComponentsNode extends BaseNode {
   static category = 'image/video';
   static description = 'Extract all components from a video: frames, audio, and framerate';
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        video: ['VIDEO']
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE', 'AUDIO', 'FLOAT'];
+  }
+
+  static get RETURN_NAMES() {
+    return ['images', 'audio', 'fps'];
+  }
+
+  static get CATEGORY() {
+    return 'image/video';
+  }
+
   static inputs = {
     video: { 
       type: 'VIDEO', 

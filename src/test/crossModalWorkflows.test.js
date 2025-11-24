@@ -253,10 +253,71 @@ describe('MultiModalExportService', () => {
 
 describe('MultiModalProjectService', () => {
   let projectService;
+  let mockDatabase;
 
   beforeEach(async () => {
+    const projects = [];
+    const projectItems = [];
+    
+    // Mock database with proper implementation
+    mockDatabase = {
+      exec: vi.fn().mockResolvedValue(undefined),
+      run: vi.fn((query, params) => {
+        if (query.includes('INSERT INTO projects')) {
+          const project = {
+            id: params[0],
+            name: params[1],
+            description: params[2],
+            created_at: params[3],
+            updated_at: params[4],
+            tags: params[5],
+            metadata: params[6]
+          };
+          projects.push(project);
+        } else if (query.includes('INSERT INTO project_items')) {
+          const item = {
+            id: params[0],
+            project_id: params[1],
+            item_id: params[2],
+            item_type: params[3],
+            added_at: params[4],
+            order_index: params[5]
+          };
+          projectItems.push(item);
+        } else if (query.includes('DELETE FROM project_items')) {
+          const index = projectItems.findIndex(
+            i => i.project_id === params[0] && i.item_id === params[1]
+          );
+          if (index !== -1) {
+            projectItems.splice(index, 1);
+          }
+        }
+        return Promise.resolve({ lastID: 1, changes: 1 });
+      }),
+      get: vi.fn((query, params) => {
+        if (query.includes('SELECT * FROM projects WHERE id')) {
+          return Promise.resolve(projects.find(p => p.id === params[0]) || null);
+        }
+        if (query.includes('SELECT MAX(order_index)')) {
+          const items = projectItems.filter(i => i.project_id === params[0]);
+          return Promise.resolve({ max_order: items.length });
+        }
+        return Promise.resolve(null);
+      }),
+      all: vi.fn((query, params) => {
+        if (query.includes('SELECT * FROM projects')) {
+          return Promise.resolve(projects);
+        }
+        if (query.includes('SELECT * FROM project_items')) {
+          return Promise.resolve(projectItems.filter(i => i.project_id === params[0]));
+        }
+        return Promise.resolve([]);
+      }),
+    };
+
     projectService = new MultiModalProjectService({
       projectsDir: './test-projects',
+      database: mockDatabase,
     });
     await projectService.initialize();
   });

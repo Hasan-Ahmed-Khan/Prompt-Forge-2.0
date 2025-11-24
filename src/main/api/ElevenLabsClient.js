@@ -1,7 +1,7 @@
 /**
  * ElevenLabsClient - ElevenLabs API integration
  * Supports voice cloning & multilingual TTS
- * Updated: January 2025
+ * Updated: November 2025
  */
 
 const axios = require('axios');
@@ -10,12 +10,12 @@ const { EventEmitter } = require('events');
 class ElevenLabsClient extends EventEmitter {
   constructor(options = {}) {
     super();
-    
+
     this.apiKey = options.apiKey || null;
     this.baseUrl = options.baseUrl || 'https://api.elevenlabs.io/v1';
     this.timeout = options.timeout || 60000;
     this.defaultVoice = options.defaultVoice || 'EXAVITQu4vr4xnSDxMaL'; // Sarah
-    
+
     // Cost tracking (per character)
     this.pricing = {
       'free': { perCharacter: 0.0 }, // Free tier
@@ -24,7 +24,7 @@ class ElevenLabsClient extends EventEmitter {
       'pro': { perCharacter: 0.00011 }, // $0.11 per 1K chars
       'scale': { perCharacter: 0.00008 } // $0.08 per 1K chars
     };
-    
+
     this.tier = options.tier || 'starter';
     this.totalCost = 0;
     this.requestCount = 0;
@@ -54,7 +54,7 @@ class ElevenLabsClient extends EventEmitter {
           timeout: 10000
         }
       );
-      
+
       return {
         valid: true,
         subscription: response.data.subscription
@@ -162,7 +162,7 @@ class ElevenLabsClient extends EventEmitter {
     try {
       const formData = new FormData();
       formData.append('name', name);
-      
+
       if (options.description) {
         formData.append('description', options.description);
       }

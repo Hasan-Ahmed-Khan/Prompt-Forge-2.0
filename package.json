@@ -95,5 +95,18 @@
     "vite": "^5.0.0",
     "vitest": "^1.0.0"
   },
-  "build": "./build-config/electron-builder.config.js"
+  "build": "./build-config/electron-builder.config.js",
+  "lint-staged": {
+    "*.{js,jsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md}": [
+      "prettier --write"
+    ]
+  }
 }

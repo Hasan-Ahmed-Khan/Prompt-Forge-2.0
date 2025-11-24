@@ -6,6 +6,29 @@ class SaveVideoNode extends BaseNode {
   static description = 'Save video to the output directory';
   static isOutputNode = true;
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        video: ['VIDEO'],
+        filename_prefix: ['STRING', { default: 'video/ComfyUI' }],
+        format: [['auto', 'mp4', 'webm', 'avi', 'mov', 'mkv'], { default: 'auto' }],
+        codec: [['auto', 'h264', 'h265', 'vp9', 'av1'], { default: 'auto' }]
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return [];
+  }
+
+  static get OUTPUT_NODE() {
+    return true;
+  }
+
+  static get CATEGORY() {
+    return 'image/video';
+  }
+
   static inputs = {
     video: { type: 'VIDEO', required: true },
     filename_prefix: { 

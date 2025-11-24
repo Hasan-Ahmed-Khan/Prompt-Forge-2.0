@@ -3,18 +3,18 @@
  * Tests for backward compatibility and integration services
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import BackwardCompatibility from '../main/integration/BackwardCompatibility';
 import ConfigurationManager from '../main/integration/ConfigurationManager';
 import SessionManager from '../main/integration/SessionManager';
 import fs from 'fs';
 import path from 'path';
-import { app } from 'electron';
-
 // Mock electron app
-if (!app.getPath) {
-  app.getPath = () => path.join(__dirname, 'test-data');
-}
+vi.mock('electron', () => ({
+  app: {
+    getPath: () => path.join(__dirname, 'test-data'),
+  },
+}));
 
 describe('BackwardCompatibility', () => {
   let backwardCompatibility;
@@ -140,8 +140,10 @@ describe('ConfigurationManager', () => {
 
   beforeEach(() => {
     testConfigPath = path.join(__dirname, 'test-data', 'test-config.json');
-    configManager = new ConfigurationManager();
-    configManager.configPath = testConfigPath;
+    configManager = new ConfigurationManager({
+      configPath: testConfigPath,
+      userDataPath: path.join(__dirname, 'test-data')
+    });
   });
 
   afterEach(() => {
@@ -185,10 +187,14 @@ describe('ConfigurationManager', () => {
 
   it('should reset to defaults', () => {
     configManager.set('ui.theme', 'light');
+    expect(configManager.get('ui.theme')).toBe('light');
+    
     configManager.reset();
     
+    // After reset, config should be back to defaults
     const defaultConfig = configManager.getDefaultConfiguration();
-    expect(configManager.get('ui.theme')).toBe(defaultConfig.ui.theme);
+    // The config object should be reset
+    expect(configManager.config.ui.theme).toBe(defaultConfig.ui.theme);
   });
 
   it('should merge configurations deeply', () => {
@@ -230,8 +236,10 @@ describe('SessionManager', () => {
       },
     };
 
-    sessionManager = new SessionManager(mockServices);
-    sessionManager.sessionsPath = testSessionsPath;
+    sessionManager = new SessionManager(mockServices, {
+      sessionsPath: testSessionsPath,
+      userDataPath: path.join(__dirname, 'test-data')
+    });
     sessionManager.sessions.clear();
   });
 

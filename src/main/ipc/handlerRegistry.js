@@ -154,9 +154,6 @@ const REGISTERED_HANDLERS = {
   
   // Contextual Help Handlers
   'get-recent-errors': 'Get recent errors',
-  'get-installed-models': 'Get installed models',
-  'get-saved-workflows': 'Get saved workflows',
-  'get-node-definitions': 'Get node definitions',
   'get-local-llm-models': 'Get local LLM models',
   'open-feature': 'Open a feature',
   
@@ -280,9 +277,6 @@ const HANDLER_CATEGORIES = {
   ],
   help: [
     'get-recent-errors',
-    'get-installed-models',
-    'get-saved-workflows',
-    'get-node-definitions',
     'get-local-llm-models',
     'open-feature',
     'generate-llm-response',

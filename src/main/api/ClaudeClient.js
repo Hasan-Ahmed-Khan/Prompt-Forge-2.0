@@ -9,17 +9,18 @@ const { EventEmitter } = require('events');
 class ClaudeClient extends EventEmitter {
   constructor(options = {}) {
     super();
-    
+
     this.apiKey = options.apiKey || null;
     this.baseUrl = options.baseUrl || 'https://api.anthropic.com/v1';
     this.timeout = options.timeout || 60000;
     this.defaultModel = options.defaultModel || 'claude-3-5-sonnet-20241022';
     this.apiVersion = options.apiVersion || '2023-06-01';
     this.toolUseEnabled = options.toolUseEnabled || false; // Tool use beta
-    
-    // Cost tracking (per 1M tokens) - Updated January 2025
+
+    // Cost tracking (per 1M tokens) - Updated November 2025
     this.pricing = {
       // Claude 3 family (200K standard, up to 1M tokens enterprise/gated)
+      'claude-3-5-opus': { input: 15.00, output: 75.00, contextWindow: 200000 },
       'claude-3-opus': { input: 15.00, output: 75.00, contextWindow: 200000 },
       'claude-3-opus-20240229': { input: 15.00, output: 75.00, contextWindow: 200000 },
       'claude-3-sonnet': { input: 3.00, output: 15.00, contextWindow: 200000 },
@@ -32,7 +33,7 @@ class ClaudeClient extends EventEmitter {
       'claude-2.1': { input: 8.00, output: 24.00, contextWindow: 100000 },
       'claude-2.0': { input: 8.00, output: 24.00, contextWindow: 100000 }
     };
-    
+
     this.totalCost = 0;
     this.requestCount = 0;
   }
@@ -77,7 +78,7 @@ class ClaudeClient extends EventEmitter {
           timeout: 10000
         }
       );
-      
+
       return {
         valid: true,
         model: this.defaultModel
@@ -211,12 +212,12 @@ class ClaudeClient extends EventEmitter {
       };
     } catch (error) {
       console.error('[ClaudeClient] Generation failed:', error.message);
-      
+
       if (error.response?.data) {
         const errorData = error.response.data;
         throw new Error(`Claude API error: ${errorData.error?.message || error.message}`);
       }
-      
+
       throw new Error(`Generation failed: ${error.message}`);
     }
   }
@@ -276,26 +277,26 @@ class ClaudeClient extends EventEmitter {
         response.data.on('data', (chunk) => {
           try {
             const lines = chunk.toString().split('\n').filter(line => line.trim());
-            
+
             for (const line of lines) {
               if (line.startsWith('data: ')) {
                 const data = line.slice(6);
-                
+
                 if (data === '[DONE]') {
                   continue;
                 }
-                
+
                 const parsed = JSON.parse(data);
-                
+
                 if (parsed.type === 'content_block_delta') {
                   const text = parsed.delta?.text;
                   if (text) {
                     fullText += text;
-                    
+
                     if (onToken) {
                       onToken(text);
                     }
-                    
+
                     this.emit('token', { text, model });
                   }
                 } else if (parsed.type === 'message_start') {
@@ -357,7 +358,7 @@ class ClaudeClient extends EventEmitter {
     try {
       // Prepare image data
       let imageContent;
-      
+
       if (imageData.startsWith('http://') || imageData.startsWith('https://')) {
         // URL not supported by Claude, need to download first
         throw new Error('Claude does not support image URLs. Please provide base64 encoded image.');
@@ -365,7 +366,7 @@ class ClaudeClient extends EventEmitter {
         // Base64 image
         let base64Data = imageData;
         let mediaType = options.mediaType || 'image/jpeg';
-        
+
         if (imageData.startsWith('data:')) {
           const match = imageData.match(/^data:([^;]+);base64,(.+)$/);
           if (match) {
@@ -373,7 +374,7 @@ class ClaudeClient extends EventEmitter {
             base64Data = match[2];
           }
         }
-        
+
         imageContent = {
           type: 'image',
           source: {
@@ -503,12 +504,12 @@ class ClaudeClient extends EventEmitter {
       };
     } catch (error) {
       console.error('[ClaudeClient] Chat failed:', error.message);
-      
+
       // Enhanced error messages
       if (error.response) {
         const statusCode = error.response.status;
         const errorData = error.response.data;
-        
+
         if (statusCode === 401) {
           throw new Error('Invalid Anthropic API key. Please check your API key in Settings.');
         } else if (statusCode === 429) {
@@ -533,10 +534,10 @@ class ClaudeClient extends EventEmitter {
    */
   calculateCost(model, inputTokens, outputTokens) {
     const pricing = this.pricing[model] || this.pricing['claude-3-5-sonnet-20241022'];
-    
+
     const inputCost = (inputTokens / 1000000) * pricing.input;
     const outputCost = (outputTokens / 1000000) * pricing.output;
-    
+
     return inputCost + outputCost;
   }
 

@@ -1,0 +1,114 @@
+{
+  "id": "1011db22-97dd-4c80-86c6-090c8dce84f6",
+  "name": "Test E2E Session",
+  "messages": [
+    {
+      "id": "d0590cc2-d456-4068-b3e1-2c95368df4ef",
+      "timestamp": 1763461772370,
+      "type": "user",
+      "content": "Generate an image of a cat"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "test-prompt-id",
+      "workflow": {
+        "1": {
+          "class_type": "CheckpointLoaderSimple",
+          "inputs": {
+            "ckpt_name": "stable-diffusion-v1-5"
+          }
+        },
+        "2": {
+          "class_type": "CLIPTextEncode",
+          "inputs": {
+            "text": "a cat",
+            "clip": [
+              "1",
+              1
+            ]
+          }
+        },
+        "3": {
+          "class_type": "CLIPTextEncode",
+          "inputs": {
+            "text": "",
+            "clip": [
+              "1",
+              1
+            ]
+          }
+        },
+        "4": {
+          "class_type": "EmptyLatentImage",
+          "inputs": {
+            "width": 512,
+            "height": 512,
+            "batch_size": 1
+          }
+        },
+        "5": {
+          "class_type": "KSampler",
+          "inputs": {
+            "seed": 85049,
+            "steps": 20,
+            "cfg": 7,
+            "sampler_name": "euler_a",
+            "scheduler": "normal",
+            "denoise": 1,
+            "model": [
+              "1",
+              0
+            ],
+            "positive": [
+              "2",
+              0
+            ],
+            "negative": [
+              "3",
+              0
+            ],
+            "latent_image": [
+              "4",
+              0
+            ]
+          }
+        },
+        "6": {
+          "class_type": "VAEDecode",
+          "inputs": {
+            "samples": [
+              "5",
+              0
+            ],
+            "vae": [
+              "1",
+              2
+            ]
+          }
+        },
+        "7": {
+          "class_type": "SaveImage",
+          "inputs": {
+            "filename_prefix": "chat_generation",
+            "images": [
+              "6",
+              0
+            ]
+          }
+        }
+      },
+      "status": "completed",
+      "results": [],
+      "timestamp": 1763461772372
+    }
+  ],
+  "createdAt": 1763461772364,
+  "updatedAt": 1763461772372,
+  "version": "2.0",
+  "metadata": {
+    "totalGenerations": 0,
+    "totalTokens": 0,
+    "mode": "simple"
+  }
+}

@@ -139,37 +139,39 @@ class APIService {
     return await this.safeInvoke('download-huggingface-model', modelId, downloadPath, useOllama);
   }
 
-  // Model Registry
+  // Model Registry - Updated to use ModelManager IPC channels
   async getAllModels() {
-    return await this.safeInvoke('get-all-models');
+    return await this.safeInvoke('modelManager:getAllModels');
   }
 
   async scanModels() {
-    return await this.safeInvoke('scan-models');
+    return await this.safeInvoke('modelManager:scanModels');
   }
 
   async getModelStatistics() {
-    return await this.safeInvoke('get-model-statistics');
+    return await this.safeInvoke('modelManager:getStatistics');
   }
 
   async getModelsByType(type) {
-    return await this.safeInvoke('get-models-by-type', type);
+    return await this.safeInvoke('modelManager:getModelsByType', type);
   }
 
   async getModelById(id) {
-    return await this.safeInvoke('get-model-by-id', id);
+    return await this.safeInvoke('modelManager:getModelById', id);
   }
 
-  async searchModels(query) {
-    return await this.safeInvoke('search-models', query);
+  async searchModels(query, options = {}) {
+    return await this.safeInvoke('modelManager:searchModels', { query, options });
   }
 
   async removeModel(id) {
-    return await this.safeInvoke('remove-model', id);
+    // Note: ModelManager doesn't have removeModel, but has delete functionality
+    // This would need to be handled through model metadata updates or file deletion
+    return await this.safeInvoke('modelManager:updateModelMetadata', { modelId: id, metadata: { deleted: true } });
   }
 
   async updateModel(id, updates) {
-    return await this.safeInvoke('update-model', id, updates);
+    return await this.safeInvoke('modelManager:updateModelMetadata', { modelId: id, metadata: updates });
   }
 
   // HuggingFace
@@ -199,13 +201,114 @@ class APIService {
     return await this.safeInvoke('cancel-download', downloadId);
   }
 
-  // Model Compatibility
+  // Model Compatibility - These are legacy handlers, keeping for backward compatibility
   async validateModelCompatibility(modelId) {
     return await this.safeInvoke('validate-model-compatibility', modelId);
   }
 
   async selectBestBackend(modelId) {
     return await this.safeInvoke('select-best-backend', modelId);
+  }
+
+  // Additional ModelManager methods
+  async getModelsOrganized() {
+    return await this.safeInvoke('modelManager:getModelsOrganized');
+  }
+
+  async getModelsByBaseModel() {
+    return await this.safeInvoke('modelManager:getModelsByBaseModel');
+  }
+
+  async getModelsByFormat() {
+    return await this.safeInvoke('modelManager:getModelsByFormat');
+  }
+
+  async filterModels(criteria) {
+    return await this.safeInvoke('modelManager:filterModels', criteria);
+  }
+
+  async sortModels(models, sortBy, order = 'asc') {
+    return await this.safeInvoke('modelManager:sortModels', { models, sortBy, order });
+  }
+
+  async getAllTags() {
+    return await this.safeInvoke('modelManager:getAllTags');
+  }
+
+  async getModelsByTag(tag) {
+    return await this.safeInvoke('modelManager:getModelsByTag', tag);
+  }
+
+  async addTag(modelId, tag) {
+    return await this.safeInvoke('modelManager:addTag', { modelId, tag });
+  }
+
+  async removeTag(modelId, tag) {
+    return await this.safeInvoke('modelManager:removeTag', { modelId, tag });
+  }
+
+  async toggleFavorite(modelId) {
+    return await this.safeInvoke('modelManager:toggleFavorite', modelId);
+  }
+
+  async getFavoriteModels() {
+    return await this.safeInvoke('modelManager:getFavoriteModels');
+  }
+
+  async markModelAsUsed(modelId) {
+    return await this.safeInvoke('modelManager:markModelAsUsed', modelId);
+  }
+
+  async getRecentlyUsedModels(limit = 10) {
+    return await this.safeInvoke('modelManager:getRecentlyUsedModels', limit);
+  }
+
+  async getRecommendedModels(baseModelId, limit = 5) {
+    return await this.safeInvoke('modelManager:getRecommendedModels', { baseModelId, limit });
+  }
+
+  async extractPreview(modelId) {
+    return await this.safeInvoke('modelManager:extractPreview', modelId);
+  }
+
+  async getPreviewCacheSize() {
+    return await this.safeInvoke('modelManager:getPreviewCacheSize');
+  }
+
+  async clearPreviewCache(modelId = null) {
+    return await this.safeInvoke('modelManager:clearPreviewCache', modelId);
+  }
+
+  async getModelPaths() {
+    return await this.safeInvoke('modelManager:getModelPaths');
+  }
+
+  async addModelPath(type, dirPath) {
+    return await this.safeInvoke('modelManager:addModelPath', { type, dirPath });
+  }
+
+  async removeModelPath(type, dirPath) {
+    return await this.safeInvoke('modelManager:removeModelPath', { type, dirPath });
+  }
+
+  async downloadModel(url, options = {}) {
+    return await this.safeInvoke('modelManager:downloadModel', { url, options });
+  }
+
+  async pauseDownload(downloadId) {
+    return await this.safeInvoke('modelManager:pauseDownload', downloadId);
+  }
+
+  async resumeDownload(downloadId) {
+    return await this.safeInvoke('modelManager:resumeDownload', downloadId);
+  }
+
+  async getDownload(downloadId) {
+    return await this.safeInvoke('modelManager:getDownload', downloadId);
+  }
+
+  async getDownloadStatistics() {
+    return await this.safeInvoke('modelManager:getDownloadStatistics');
   }
 
   // Image Generation

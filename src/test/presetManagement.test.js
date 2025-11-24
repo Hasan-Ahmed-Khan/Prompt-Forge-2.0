@@ -2,7 +2,8 @@
  * Preset Management System Tests
  */
 
-const PresetValidator = require('../renderer/utils/presetValidator');
+import { describe, it, expect } from 'vitest';
+import PresetValidator from '../renderer/utils/presetValidator';
 
 describe('PresetValidator', () => {
   describe('validate', () => {

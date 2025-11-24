@@ -11,6 +11,27 @@ class ImageUpscaleWithModelNode {
     this.type = ImageUpscaleWithModelNode.type;
   }
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        upscale_model: ['UPSCALE_MODEL'],
+        image: ['IMAGE']
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE'];
+  }
+
+  static get RETURN_NAMES() {
+    return ['image'];
+  }
+
+  static get CATEGORY() {
+    return 'image/postprocessing';
+  }
+
   static getInputs() {
     return {
       required: {

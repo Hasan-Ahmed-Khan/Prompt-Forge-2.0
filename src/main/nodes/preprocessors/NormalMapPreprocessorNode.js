@@ -11,6 +11,23 @@ class NormalMapPreprocessorNode {
     this.type = NormalMapPreprocessorNode.type;
   }
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        image: ['IMAGE'],
+        bg_threshold: ['FLOAT', { default: 0.4, min: 0.0, max: 1.0, step: 0.01 }]
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE'];
+  }
+
+  static get CATEGORY() {
+    return 'controlnet/preprocessors';
+  }
+
   static getInputs() {
     return {
       required: {

@@ -8,9 +8,10 @@ const path = require('path');
 const { app } = require('electron');
 
 class ConfigurationManager {
-  constructor() {
-    this.configPath = path.join(app.getPath('userData'), 'config.json');
-    this.legacyConfigPath = path.join(app.getPath('userData'), 'settings.json');
+  constructor(options = {}) {
+    const userDataPath = options.userDataPath || (app && app.getPath ? app.getPath('userData') : './test-data');
+    this.configPath = options.configPath || path.join(userDataPath, 'config.json');
+    this.legacyConfigPath = options.legacyConfigPath || path.join(userDataPath, 'settings.json');
     this.config = this.loadConfiguration();
   }
 

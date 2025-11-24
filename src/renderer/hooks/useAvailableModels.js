@@ -25,10 +25,10 @@ function useAvailableModels(modelType = null) {
 
       // Get installed local models
       const installedModels = await window.electron.ipcRenderer.invoke('get-installed-models');
-      
+
       // Get API configurations
       const apiConfig = await window.electron.ipcRenderer.invoke('get-api-config');
-      
+
       // Get local LLM models (Ollama, HuggingFace)
       let localLLMModels = [];
       if (modelType === 'text' || !modelType) {
@@ -38,10 +38,10 @@ function useAvailableModels(modelType = null) {
           console.warn('Failed to load local LLM models:', err);
         }
       }
-      
+
       // Combine local and API models
       const availableModels = [];
-      
+
       // Add installed local models (checkpoints, LoRAs, etc.)
       if (installedModels && Array.isArray(installedModels)) {
         installedModels.forEach(model => {
@@ -54,7 +54,7 @@ function useAvailableModels(modelType = null) {
           }
         });
       }
-      
+
       // Add local LLM models
       if (localLLMModels && Array.isArray(localLLMModels)) {
         localLLMModels.forEach(model => {
@@ -66,12 +66,12 @@ function useAvailableModels(modelType = null) {
           });
         });
       }
-      
+
       // Add API-based models if keys are configured
       if (apiConfig) {
         // Image Generation APIs
         if (!modelType || modelType === 'checkpoint') {
-          // Stability AI - Latest models (January 2025)
+          // Stability AI - Latest models (November 2025)
           if (apiConfig.stabilityAI?.apiKey) {
             // SDXL (current generation)
             availableModels.push({
@@ -117,7 +117,7 @@ function useAvailableModels(modelType = null) {
             });
             // Note: Older SD models are retired
           }
-          
+
           // OpenAI DALL-E
           if (apiConfig.openai?.apiKey) {
             availableModels.push({
@@ -149,7 +149,7 @@ function useAvailableModels(modelType = null) {
               baseModel: 'GPT-4o',
             });
           }
-          
+
           // Midjourney (if configured)
           if (apiConfig.midjourney?.apiKey) {
             availableModels.push({
@@ -162,7 +162,7 @@ function useAvailableModels(modelType = null) {
               baseModel: 'MJ',
             });
           }
-          
+
           // Replicate
           if (apiConfig.replicate?.apiKey) {
             availableModels.push({
@@ -189,10 +189,10 @@ function useAvailableModels(modelType = null) {
             });
           }
         }
-        
+
         // Text Generation APIs
         if (!modelType || modelType === 'text') {
-          // OpenAI - Latest models (January 2025)
+          // OpenAI - Latest models (November 2025)
           if (apiConfig.openai?.apiKey) {
             // GPT-5 family (2025)
             availableModels.push({
@@ -321,9 +321,30 @@ function useAvailableModels(modelType = null) {
             });
             // Note: GPT-3.5 is deprecated/retired
           }
-          
-          // Google Gemini - Latest models (January 2025)
+
+          // Google Gemini - Latest models (November 2025)
           if (apiConfig.gemini?.apiKey) {
+            // Gemini 3 family
+            availableModels.push({
+              id: 'gemini-3-pro-preview',
+              name: 'Gemini 3 Pro Preview',
+              type: 'text',
+              source: 'api',
+              provider: 'Google',
+              available: true,
+              description: '💎 Newest pro model (Preview)',
+              contextWindow: '2M multimodal'
+            });
+            availableModels.push({
+              id: 'gemini-3-flash-preview',
+              name: 'Gemini 3 Flash Preview',
+              type: 'text',
+              source: 'api',
+              provider: 'Google',
+              available: true,
+              description: '⚡ Fastest new model (Preview)',
+              contextWindow: '2M multimodal'
+            });
             // Gemini 2.5 family
             availableModels.push({
               id: 'gemini-2.5-pro',
@@ -387,10 +408,20 @@ function useAvailableModels(modelType = null) {
               contextWindow: '100K+'
             });
           }
-          
-          // Anthropic Claude - Latest models (January 2025)
+
+          // Anthropic Claude - Latest models (November 2025)
           if (apiConfig.anthropic?.apiKey) {
             // Claude 3.5 family
+            availableModels.push({
+              id: 'claude-3-5-opus',
+              name: 'Claude 3.5 Opus',
+              type: 'text',
+              source: 'api',
+              provider: 'Anthropic',
+              available: true,
+              description: '🌟 Most powerful model',
+              contextWindow: '200K'
+            });
             availableModels.push({
               id: 'claude-3-5-sonnet-20241022',
               name: 'Claude 3.5 Sonnet',
@@ -444,8 +475,8 @@ function useAvailableModels(modelType = null) {
             });
             // Note: Claude 2.x is deprecated
           }
-          
-          // Cohere - Latest models (January 2025)
+
+          // Cohere - Latest models (November 2025)
           if (apiConfig.cohere?.apiKey) {
             // Command A family (2025)
             availableModels.push({
@@ -502,12 +533,12 @@ function useAvailableModels(modelType = null) {
           }
         }
       }
-      
+
       // Filter by type if specified
       const filteredModels = modelType
         ? availableModels.filter(m => m.type === modelType)
         : availableModels;
-      
+
       setModels(filteredModels);
     } catch (err) {
       console.error('Failed to load available models:', err);

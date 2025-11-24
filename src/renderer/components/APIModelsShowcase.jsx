@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 /**
  * API Models Showcase Component
- * Displays latest API models (October 2025) with detailed information
+ * Displays latest API models (November 2025) with detailed information
  * Helps users choose the right model for their needs
  */
 function APIModelsShowcase({ onSelectModel, currentProvider = 'all' }) {
@@ -108,30 +108,19 @@ function APIModelsShowcase({ onSelectModel, currentProvider = 'all' }) {
       icon: '💎',
       models: [
         {
-          id: 'gemini-2.5-pro',
-          name: 'Gemini 2.5 Pro',
-          badge: 'NEW',
-          category: 'premium',
+          id: 'gemini-3-pro-preview',
+          name: 'Gemini 3 Pro Preview',
+          badge: 'PREVIEW',
+          category: 'experimental',
           context: '2M',
           pricing: '$1.25 / $5.00',
-          description: 'Latest pro model with 2M context',
-          features: ['2M context', 'Multimodal', 'Code execution'],
-          useCase: 'Large documents, complex analysis'
+          description: 'Next-generation preview model',
+          features: ['2M context', 'Next-gen reasoning', 'Multimodal'],
+          useCase: 'Cutting-edge research, testing'
         },
         {
-          id: 'gemini-2.5-flash',
-          name: 'Gemini 2.5 Flash',
-          badge: 'NEW',
-          category: 'performance',
-          context: '1M',
-          pricing: '$0.075 / $0.30',
-          description: 'Latest fast model - best price/performance',
-          features: ['1M context', 'Very fast', 'Excellent value'],
-          useCase: 'General purpose, production'
-        },
-        {
-          id: 'gemini-2.5-flash-lite',
-          name: 'Gemini 2.5 Flash Lite',
+          id: 'gemini-3.0-flash-exp',
+          name: 'Gemini 3.0 Flash (Exp)',
           badge: 'NEW',
           category: 'budget',
           context: '1M',
@@ -177,6 +166,17 @@ function APIModelsShowcase({ onSelectModel, currentProvider = 'all' }) {
       name: 'Anthropic Claude',
       icon: '🎭',
       models: [
+        {
+          id: 'claude-3-5-opus',
+          name: 'Claude 3.5 Opus',
+          badge: 'NEW',
+          category: 'premium',
+          context: '200K',
+          pricing: '$15 / $75',
+          description: 'Most powerful model for complex tasks',
+          features: ['Deep reasoning', 'Highest quality', 'Research-grade'],
+          useCase: 'Research, complex analysis'
+        },
         {
           id: 'claude-3-5-sonnet-20241022',
           name: 'Claude 3.5 Sonnet',
@@ -369,7 +369,7 @@ function APIModelsShowcase({ onSelectModel, currentProvider = 'all' }) {
 
   const getFilteredModels = () => {
     let allModels = [];
-    
+
     Object.entries(apiModels).forEach(([providerId, providerData]) => {
       if (currentProvider === 'all' || currentProvider === providerId) {
         providerData.models.forEach(model => {
@@ -384,7 +384,7 @@ function APIModelsShowcase({ onSelectModel, currentProvider = 'all' }) {
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      allModels = allModels.filter(m => 
+      allModels = allModels.filter(m =>
         m.name.toLowerCase().includes(query) ||
         m.description.toLowerCase().includes(query) ||
         m.useCase.toLowerCase().includes(query)
@@ -401,7 +401,7 @@ function APIModelsShowcase({ onSelectModel, currentProvider = 'all' }) {
       {/* Header */}
       <div className="mb-6">
         <h2 className="text-3xl font-bold text-gray-900 mb-2">
-          Latest API Models (October 2025)
+          Latest API Models (November 2025)
         </h2>
         <p className="text-gray-600">
           Choose from 40+ cutting-edge AI models across 5 providers
@@ -425,11 +425,10 @@ function APIModelsShowcase({ onSelectModel, currentProvider = 'all' }) {
           <button
             key={cat.id}
             onClick={() => setSelectedCategory(cat.id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
-              selectedCategory === cat.id
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${selectedCategory === cat.id
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
           >
             <span>{cat.icon}</span>
             <span className="font-medium">{cat.label}</span>
@@ -529,8 +528,8 @@ function APIModelsShowcase({ onSelectModel, currentProvider = 'all' }) {
         <h4 className="font-semibold text-blue-900 mb-2">💡 Need Help Choosing?</h4>
         <ul className="text-sm text-blue-800 space-y-1">
           <li>• <strong>Budget:</strong> Gemini 2.5 Flash Lite, GPT-4o Mini, Claude 3 Haiku</li>
-          <li>• <strong>Quality:</strong> GPT-5, Claude 3.5 Sonnet, Gemini 2.5 Pro</li>
-          <li>• <strong>Speed:</strong> Gemini 2.5 Flash, GPT-4o, SD3 Turbo</li>
+          <li>• <strong>Quality:</strong> Gemini 3.0 Pro (Exp), GPT-5, Claude 3.5 Sonnet</li>
+          <li>• <strong>Speed:</strong> Gemini 3.0 Flash (Exp), Gemini 2.5 Flash, GPT-4o</li>
           <li>• <strong>Free:</strong> Gemini 2.0 Flash Exp (during preview)</li>
         </ul>
       </div>

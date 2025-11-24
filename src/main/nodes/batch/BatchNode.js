@@ -11,6 +11,23 @@ class BatchNode {
     this.type = BatchNode.type;
   }
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        image1: ['IMAGE'],
+        image2: ['IMAGE']
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE'];
+  }
+
+  static get CATEGORY() {
+    return 'batch';
+  }
+
   static getInputs() {
     return {
       required: {

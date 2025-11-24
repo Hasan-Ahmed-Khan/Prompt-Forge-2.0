@@ -11,6 +11,23 @@ class SegmentationPreprocessorNode {
     this.type = SegmentationPreprocessorNode.type;
   }
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        image: ['IMAGE'],
+        resolution: ['INT', { default: 512, min: 64, max: 2048, step: 64 }]
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE'];
+  }
+
+  static get CATEGORY() {
+    return 'controlnet/preprocessors';
+  }
+
   static getInputs() {
     return {
       required: {

@@ -9,13 +9,13 @@ const { EventEmitter } = require('events');
 class CohereClient extends EventEmitter {
   constructor(options = {}) {
     super();
-    
+
     this.apiKey = options.apiKey || null;
     this.baseUrl = options.baseUrl || 'https://api.cohere.ai/v1';
     this.timeout = options.timeout || 60000;
     this.defaultModel = options.defaultModel || 'command-a-03-2025';
-    
-    // Cost tracking (per 1M tokens) - Updated January 2025
+
+    // Cost tracking (per 1M tokens) - Updated November 2025
     this.pricing = {
       // Latest Command A family (2025) - up to 256K tokens
       'command-a-03-2025': { input: 2.50, output: 10.00, contextWindow: 256000 }, // Text
@@ -31,7 +31,7 @@ class CohereClient extends EventEmitter {
       'command': { input: 1.00, output: 2.00, contextWindow: 4096 },
       'command-light': { input: 0.30, output: 0.60, contextWindow: 4096 }
     };
-    
+
     this.totalCost = 0;
     this.requestCount = 0;
   }
@@ -70,7 +70,7 @@ class CohereClient extends EventEmitter {
           timeout: 10000
         }
       );
-      
+
       return {
         valid: response.data.valid || false
       };
@@ -201,12 +201,12 @@ class CohereClient extends EventEmitter {
       };
     } catch (error) {
       console.error('[CohereClient] Generation failed:', error.message);
-      
+
       if (error.response?.data) {
         const errorData = error.response.data;
         throw new Error(`Cohere API error: ${errorData.message || error.message}`);
       }
-      
+
       throw new Error(`Generation failed: ${error.message}`);
     }
   }
@@ -252,15 +252,15 @@ class CohereClient extends EventEmitter {
         response.data.on('data', (chunk) => {
           try {
             const data = JSON.parse(chunk.toString());
-            
+
             if (data.text) {
               fullText += data.text;
               outputTokens++;
-              
+
               if (onToken) {
                 onToken(data.text);
               }
-              
+
               this.emit('token', { text: data.text, model });
             }
           } catch (error) {
@@ -361,12 +361,12 @@ class CohereClient extends EventEmitter {
       };
     } catch (error) {
       console.error('[CohereClient] Chat failed:', error.message);
-      
+
       // Enhanced error messages
       if (error.response) {
         const statusCode = error.response.status;
         const errorData = error.response.data;
-        
+
         if (statusCode === 401) {
           throw new Error('Invalid Cohere API key. Please check your API key in Settings.');
         } else if (statusCode === 429) {
@@ -391,10 +391,10 @@ class CohereClient extends EventEmitter {
    */
   calculateCost(model, inputTokens, outputTokens) {
     const pricing = this.pricing[model] || this.pricing['command-r'];
-    
+
     const inputCost = (inputTokens / 1000000) * pricing.input;
     const outputCost = (outputTokens / 1000000) * pricing.output;
-    
+
     return inputCost + outputCost;
   }
 

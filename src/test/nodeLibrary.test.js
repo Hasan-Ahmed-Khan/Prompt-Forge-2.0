@@ -189,13 +189,13 @@ describe('Node Library', () => {
     it('should have VAEDecode', () => {
       const node = registry.getNode('VAEDecode');
       expect(node).toBeDefined();
-      expect(node.CATEGORY).toBe('image');
+      expect(node.CATEGORY).toBe('latent');
     });
 
     it('should have VAEEncode', () => {
       const node = registry.getNode('VAEEncode');
       expect(node).toBeDefined();
-      expect(node.CATEGORY).toBe('image');
+      expect(node.CATEGORY).toBe('latent');
     });
 
     it('should have SaveImage', () => {
@@ -207,7 +207,7 @@ describe('Node Library', () => {
     it('should have ImageScale', () => {
       const node = registry.getNode('ImageScale');
       expect(node).toBeDefined();
-      expect(node.CATEGORY).toBe('image');
+      expect(node.CATEGORY).toBe('image/transform');
     });
 
     it('should have ImageUpscaleWithModel', () => {
@@ -229,13 +229,13 @@ describe('Node Library', () => {
     it('should have ControlNetLoader', () => {
       const node = registry.getNode('ControlNetLoader');
       expect(node).toBeDefined();
-      expect(node.CATEGORY).toBe('controlnet');
+      expect(node.CATEGORY).toBe('loaders');
     });
 
     it('should have ControlNetApply', () => {
       const node = registry.getNode('ControlNetApply');
       expect(node).toBeDefined();
-      expect(node.CATEGORY).toBe('controlnet');
+      expect(node.CATEGORY).toBe('conditioning');
     });
 
     it('should have ControlNetApplyAdvanced', () => {

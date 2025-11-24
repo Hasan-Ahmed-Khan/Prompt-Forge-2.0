@@ -1,7 +1,7 @@
 /**
  * API Module Exports
  * Provides unified access to all API clients
- * Updated: January 2025
+ * Updated: November 2025
  */
 
 // Core Text APIs
@@ -27,23 +27,23 @@ const CostTracker = require('./CostTracker');
 module.exports = {
   // Core
   APIClientManager,
-  
+
   // Text APIs
   OpenAIClient,
   GeminiClient,
   ClaudeClient,
   CohereClient,
-  
+
   // Image APIs
   StabilityAIClient,
   FLUXClient,
-  
+
   // Video APIs
   RunwayClient,
-  
+
   // Audio APIs
   ElevenLabsClient,
-  
+
   // Utilities
   CostTracker
 };

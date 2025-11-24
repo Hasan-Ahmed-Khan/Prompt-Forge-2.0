@@ -11,6 +11,26 @@ class ImageRGBToYUVNode extends ComfyNode {
   static type = 'ImageRGBToYUV';
   static category = 'image/batch';
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        image: ['IMAGE']
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE', 'IMAGE', 'IMAGE'];
+  }
+
+  static get RETURN_NAMES() {
+    return ['Y', 'U', 'V'];
+  }
+
+  static get CATEGORY() {
+    return 'image/batch';
+  }
+
   static getInputSpec() {
     return {
       required: {

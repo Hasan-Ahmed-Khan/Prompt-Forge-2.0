@@ -177,7 +177,7 @@ class ModelManagementHandlers {
       await this.initialize();
       const model = this.modelRegistry.getModelById(modelId);
       if (!model) {
-        throw new Error(`Model ${id} not found`);
+        throw new Error(`Model ${modelId} not found`);
       }
 
       // Placeholder for actual benchmarking

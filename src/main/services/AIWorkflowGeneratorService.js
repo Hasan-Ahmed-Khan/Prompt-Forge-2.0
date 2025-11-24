@@ -14,7 +14,7 @@ class AIWorkflowGeneratorService {
       apiKey: null,
       model: 'llama2', // Default model
     };
-    
+
     this.systemPrompt = this.buildSystemPrompt();
   }
 
@@ -235,8 +235,9 @@ Now, generate a workflow based on the user's request.`;
    */
   async callGemini(prompt, options) {
     try {
+      const model = this.llmConfig.model || 'gemini-3-flash-preview';
       const response = await axios.post(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${this.llmConfig.apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${this.llmConfig.apiKey}`,
         {
           contents: [{
             parts: [{ text: prompt }]
@@ -264,7 +265,7 @@ Now, generate a workflow based on the user's request.`;
       const response = await axios.post(
         'https://api.openai.com/v1/chat/completions',
         {
-          model: this.llmConfig.model || 'gpt-4',
+          model: this.llmConfig.model || 'gpt-4o',
           messages: [
             { role: 'system', content: this.systemPrompt },
             { role: 'user', content: prompt }
@@ -295,7 +296,7 @@ Now, generate a workflow based on the user's request.`;
       const response = await axios.post(
         'https://api.anthropic.com/v1/messages',
         {
-          model: this.llmConfig.model || 'claude-3-opus-20240229',
+          model: this.llmConfig.model || 'claude-3-5-sonnet-20241022',
           max_tokens: 8192,
           messages: [
             { role: 'user', content: prompt }
@@ -325,12 +326,12 @@ Now, generate a workflow based on the user's request.`;
     try {
       // Extract JSON from response (handle markdown code blocks)
       let jsonStr = response;
-      
+
       // Remove markdown code blocks if present
-      const jsonMatch = response.match(/```json\n([\s\S]*?)\n```/) || 
-                       response.match(/```\n([\s\S]*?)\n```/) ||
-                       response.match(/\{[\s\S]*\}/);
-      
+      const jsonMatch = response.match(/```json\n([\s\S]*?)\n```/) ||
+        response.match(/```\n([\s\S]*?)\n```/) ||
+        response.match(/\{[\s\S]*\}/);
+
       if (jsonMatch) {
         jsonStr = jsonMatch[1] || jsonMatch[0];
       }

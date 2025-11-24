@@ -35,7 +35,7 @@ const math = require('./math');
 const preprocessors = require('./preprocessors');
 
 // Additional categories (Python bridge supported)
-const image_processing = require('./image_processing');
+// Note: image_processing was removed during cleanup (duplicate of image)
 const video = require('./video');
 const audio = require('./audio');
 const model_operations = require('./model_operations');
@@ -71,7 +71,7 @@ module.exports = {
   ...preprocessors,     // 20+ nodes (Canny, Depth, Openpose, LineArt, etc.)
   
   // Additional categories (Python bridge supported)
-  ...image_processing,  // 1+ nodes (15+ via Python bridge)
+  // Note: image_processing removed (was duplicate of image category)
   ...video,             // 10+ nodes via Python bridge
   ...audio,             // 5+ nodes via Python bridge
   ...model_operations,  // 10+ nodes via Python bridge

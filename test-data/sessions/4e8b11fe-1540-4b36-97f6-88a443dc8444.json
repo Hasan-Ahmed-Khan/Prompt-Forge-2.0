@@ -1,0 +1,114 @@
+{
+  "id": "4e8b11fe-1540-4b36-97f6-88a443dc8444",
+  "name": "Complete Workflow Test",
+  "messages": [
+    {
+      "id": "96f6990e-6464-45b2-9434-78d4635dd6bd",
+      "timestamp": 1763531419375,
+      "type": "user",
+      "content": "a futuristic city at night"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "f5ee6261-fb20-40be-a6b0-10c5d2c4e273",
+      "workflow": {
+        "1": {
+          "class_type": "CheckpointLoaderSimple",
+          "inputs": {
+            "ckpt_name": "stable-diffusion-v1-5"
+          }
+        },
+        "2": {
+          "class_type": "CLIPTextEncode",
+          "inputs": {
+            "text": "a futuristic city at night",
+            "clip": [
+              "1",
+              1
+            ]
+          }
+        },
+        "3": {
+          "class_type": "CLIPTextEncode",
+          "inputs": {
+            "text": "blurry, distorted",
+            "clip": [
+              "1",
+              1
+            ]
+          }
+        },
+        "4": {
+          "class_type": "EmptyLatentImage",
+          "inputs": {
+            "width": 512,
+            "height": 512,
+            "batch_size": 1
+          }
+        },
+        "5": {
+          "class_type": "KSampler",
+          "inputs": {
+            "seed": 702029,
+            "steps": 25,
+            "cfg": 7,
+            "sampler_name": "euler_a",
+            "scheduler": "normal",
+            "denoise": 1,
+            "model": [
+              "1",
+              0
+            ],
+            "positive": [
+              "2",
+              0
+            ],
+            "negative": [
+              "3",
+              0
+            ],
+            "latent_image": [
+              "4",
+              0
+            ]
+          }
+        },
+        "6": {
+          "class_type": "VAEDecode",
+          "inputs": {
+            "samples": [
+              "5",
+              0
+            ],
+            "vae": [
+              "1",
+              2
+            ]
+          }
+        },
+        "7": {
+          "class_type": "SaveImage",
+          "inputs": {
+            "filename_prefix": "chat_generation",
+            "images": [
+              "6",
+              0
+            ]
+          }
+        }
+      },
+      "status": "queued",
+      "results": [],
+      "timestamp": 1763531419377
+    }
+  ],
+  "createdAt": 1763531419372,
+  "updatedAt": 1763531419377,
+  "version": "2.0",
+  "metadata": {
+    "totalGenerations": 0,
+    "totalTokens": 0,
+    "mode": "simple"
+  }
+}

@@ -40,107 +40,6 @@ await credentialManager.initialize();
 const apiManager = new APIClientManager(credentialManager);
 await apiManager.initialize();
 ```
-
-### Set API Keys
-
-```javascript
-// Set API key for a provider
-await apiManager.setAPIKey('openai', 'sk-...');
-await apiManager.setAPIKey('gemini', 'AIza...');
-await apiManager.setAPIKey('claude', 'sk-ant-...');
-
-// Validate API key
-const validation = await apiManager.validateAPIKey('openai');
-console.log(validation.valid); // true or false
-```
-
-### Text Generation
-
-```javascript
-// Generate text - Updated October 2025
-const result = await apiManager.generateText('openai', 'Write a poem about AI', {
-  model: 'gpt-4o-mini', // Latest affordable model
-  // Other options: 'gpt-5', 'gpt-5-instant', 'gpt-4.1', 'o1'
-  temperature: 0.7,
-  maxTokens: 500
-});
-
-console.log(result.text);
-console.log(`Cost: $${result.cost.toFixed(4)}`);
-```
-
-### Streaming Text Generation
-
-```javascript
-// Generate with streaming - Updated October 2025
-const result = await apiManager.generateTextStream(
-  'gemini',
-  'Explain quantum computing',
-  {
-    model: 'gemini-2.5-flash', // Latest fast model
-    // Other options: 'gemini-2.5-pro', 'gemini-2.5-flash-lite'
-    temperature: 0.7
-  },
-  (token) => {
-    // Called for each token
-    process.stdout.write(token);
-  }
-);
-
-console.log(`\nTotal cost: $${result.cost.toFixed(4)}`);
-```
-
-### Image Analysis (Vision)
-
-```javascript
-// Analyze image with vision models - Updated October 2025
-const result = await apiManager.analyzeImage(
-  'gemini',
-  imageBase64Data,
-  'Describe this image in detail',
-  {
-    model: 'gemini-2.5-flash' // Latest vision model
-    // Other options: 'gemini-2.5-pro', 'claude-3-5-sonnet-20241022', 'gpt-4o'
-  }
-);
-
-console.log(result.description);
-```
-
-### Image Generation
-
-```javascript
-// Generate image with DALL-E
-const result = await apiManager.generateImage(
-  'openai',
-  'A futuristic city at sunset',
-  {
-    model: 'dall-e-3',
-    size: '1024x1024',
-    quality: 'standard'
-  }
-);
-
-console.log(result.images[0].url);
-
-// Generate with Stability AI - Updated October 2025
-const result = await apiManager.generateImage(
-  'stabilityai',
-  'A dragon in the mountains',
-  {
-    engine: 'stable-diffusion-3-5-large', // Latest highest quality
-    // Other options: 'stable-diffusion-3-5-large-turbo', 'sd3-turbo'
-    width: 1024,
-    height: 1024,
-    steps: 30
-  }
-);
-```
-
-### Chat with Conversation Context
-
-```javascript
-const messages = [
   { role: 'user', content: 'What is machine learning?' },
   { role: 'assistant', content: 'Machine learning is...' },
   { role: 'user', content: 'Can you give an example?' }
@@ -309,7 +208,7 @@ const estimate = apiManager.estimateCost('openai', 'text', 'gpt-4o', {
 console.log(`Estimated cost: $${estimate.toFixed(4)}`);
 
 // Compare costs between providers
-const geminiCost = apiManager.estimateCost('gemini', 'text', 'gemini-1.5-flash', {
+const geminiCost = apiManager.estimateCost('gemini', 'text', 'gemini-3-flash-preview', {
   inputTokens: 1000,
   outputTokens: 2000
 });

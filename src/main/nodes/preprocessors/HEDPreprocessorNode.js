@@ -11,6 +11,23 @@ class HEDPreprocessorNode {
     this.type = HEDPreprocessorNode.type;
   }
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        image: ['IMAGE'],
+        safe: [['enable', 'disable'], { default: 'enable' }]
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['IMAGE'];
+  }
+
+  static get CATEGORY() {
+    return 'controlnet/preprocessors';
+  }
+
   static getInputs() {
     return {
       required: {

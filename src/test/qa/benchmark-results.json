@@ -278,5 +278,1285 @@
     "threshold": 50,
     "passed": true,
     "timestamp": "2025-10-06T05:26:09.268Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.09870000000046275,
+    "memoryDelta": 409552,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T10:56:48.944Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.14680000000043947,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T10:56:48.945Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.14240000000063446,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T10:56:48.946Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.042699999999967986,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T10:56:48.946Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.30469999999877473,
+    "memoryDelta": 201808,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T10:56:48.947Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1471000000001368,
+    "memoryDelta": 21288,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:01:33.341Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.21849999999903957,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:01:33.342Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.22749999999905413,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:01:33.343Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.059300000000803266,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:01:33.344Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.4655000000002474,
+    "memoryDelta": 198896,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:01:33.345Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.19319999999970605,
+    "memoryDelta": 288608,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:04:40.273Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.30379999999968277,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:04:40.276Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.32629999999880965,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:04:40.276Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07099999999991269,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:04:40.277Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5127999999986059,
+    "memoryDelta": 201536,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:04:40.279Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1981999999989057,
+    "memoryDelta": 158416,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:12:22.521Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.2903999999998632,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:12:22.523Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.27919999999903666,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:12:22.524Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.0716999999986001,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:12:22.525Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5486999999993714,
+    "memoryDelta": 201536,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:12:22.526Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.14329999999972642,
+    "memoryDelta": 300776,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:14:15.763Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.17749999999978172,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:14:15.764Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.23140000000057626,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:14:15.764Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.04700000000048021,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:14:15.765Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.3068999999995867,
+    "memoryDelta": 201528,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:14:15.766Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.11160000000018044,
+    "memoryDelta": 275872,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:17:22.802Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.1550999999999476,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:17:22.803Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.15680000000065775,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:17:22.804Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.0452000000004773,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:17:22.804Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.2848000000012689,
+    "memoryDelta": 201568,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:17:22.805Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.10419999999976426,
+    "memoryDelta": 38496,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:20:03.561Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.16869999999835272,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:20:03.562Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.172099999999773,
+    "memoryDelta": 32824,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:20:03.563Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07010000000082073,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:20:03.563Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.39830000000074506,
+    "memoryDelta": 98392,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:20:03.564Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.12960000000020955,
+    "memoryDelta": 346368,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:21:37.788Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.17489999999997963,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:21:37.789Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.18059999999968568,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:21:37.790Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.04919999999947322,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:21:37.790Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.46310000000084983,
+    "memoryDelta": 201536,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:21:37.791Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.12770000000091386,
+    "memoryDelta": 271448,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:42:09.716Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.23559999999997672,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:42:09.718Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.22639999999955762,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:42:09.719Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.06710000000020955,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:42:09.719Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.4227000000009866,
+    "memoryDelta": 368936,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:42:09.720Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.2044000000005326,
+    "memoryDelta": 562304,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:50:51.938Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.2375000000010914,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:50:51.940Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.1805000000003929,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:50:51.940Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.05189999999856809,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:50:51.941Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.4385000000002037,
+    "memoryDelta": -125728,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:50:51.942Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.12849999999889405,
+    "memoryDelta": 27600,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:52:01.369Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.1860000000015134,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:52:01.370Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.19609999999920547,
+    "memoryDelta": -105752,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:52:01.371Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.05459999999948195,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:52:01.371Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.42149999999855936,
+    "memoryDelta": 201544,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:52:01.372Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.18920000000071013,
+    "memoryDelta": 389344,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:54:06.589Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.19849999999860302,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:54:06.591Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.202900000000227,
+    "memoryDelta": -306344,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:54:06.591Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.08829999999943539,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:54:06.592Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.6525000000001455,
+    "memoryDelta": 201536,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:54:06.593Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.2297999999991589,
+    "memoryDelta": 385064,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:55:21.370Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.3143999999992957,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:55:21.372Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.32599999999911233,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:55:21.373Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.0625,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:55:21.373Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.8439999999991414,
+    "memoryDelta": -201440,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:55:21.375Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1679999999996653,
+    "memoryDelta": 280672,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-17T11:59:04.219Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.22990000000027067,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-17T11:59:04.221Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.2342000000007829,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-17T11:59:04.222Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.11640000000079453,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-17T11:59:04.222Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.624100000000908,
+    "memoryDelta": 208056,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-17T11:59:04.224Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 2.5041000000001077,
+    "memoryDelta": 27096,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T05:36:40.605Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.35159999999996217,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T05:36:40.610Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.6245999999991909,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T05:36:40.613Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.12449999999989814,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T05:36:40.617Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 1.124099999999089,
+    "memoryDelta": 206184,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T05:36:40.620Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1607000000003609,
+    "memoryDelta": 269000,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T08:32:28.464Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.2523000000001048,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T08:32:28.466Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.28110000000015134,
+    "memoryDelta": -186208,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T08:32:28.467Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07270000000062282,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T08:32:28.467Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5869999999995343,
+    "memoryDelta": 203000,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T08:32:28.468Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1834999999991851,
+    "memoryDelta": 263880,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T09:41:29.575Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.2626000000000204,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T09:41:29.577Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.2705000000005384,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T09:41:29.578Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.06270000000040454,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T09:41:29.579Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.6165999999993801,
+    "memoryDelta": 46720,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T09:41:29.580Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 1.5710999999992055,
+    "memoryDelta": 27104,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T09:50:32.037Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.2775000000001455,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T09:50:32.040Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.27450000000135333,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T09:50:32.041Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.08610000000044238,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T09:50:32.042Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5540000000000873,
+    "memoryDelta": -33736,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T09:50:32.044Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.41009999999914726,
+    "memoryDelta": 27144,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T10:24:45.274Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.3158999999996013,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T10:24:45.276Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.31559999999990396,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T10:24:45.277Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.0937999999987369,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T10:24:45.278Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.524200000001656,
+    "memoryDelta": 204544,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T10:24:45.279Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.2646999999997206,
+    "memoryDelta": -385416,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T10:29:36.060Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.2459000000017113,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T10:29:36.062Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.28989999999976135,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T10:29:36.063Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.08910000000105356,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T10:29:36.064Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5254999999997381,
+    "memoryDelta": 202792,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T10:29:36.065Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1665000000011787,
+    "memoryDelta": 31896,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T10:30:56.864Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.19129999999859137,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T10:30:56.866Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.26850000000013097,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T10:30:56.866Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07879999999931897,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T10:30:56.867Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.8306999999986147,
+    "memoryDelta": 101024,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T10:30:56.869Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.16859999999905995,
+    "memoryDelta": 21288,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T10:54:45.990Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.2813000000005559,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T10:54:45.991Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.30899999999928696,
+    "memoryDelta": 32896,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T10:54:45.992Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.13339999999880092,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T10:54:45.994Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.7009999999991123,
+    "memoryDelta": 201544,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T10:54:45.996Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.21390000000064902,
+    "memoryDelta": 300256,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T10:55:56.771Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.29430000000138534,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T10:55:56.773Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.30270000000018626,
+    "memoryDelta": 39680,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T10:55:56.773Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.06869999999980791,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T10:55:56.774Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.7347000000008848,
+    "memoryDelta": 198896,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T10:55:56.775Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1517999999996391,
+    "memoryDelta": 281784,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T10:57:26.594Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.28100000000085856,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T10:57:26.596Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.2813000000005559,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T10:57:26.597Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.08069999999861466,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T10:57:26.598Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.9052999999985332,
+    "memoryDelta": 367664,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T10:57:26.600Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 1.412000000000262,
+    "memoryDelta": 27136,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T11:03:20.983Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.2919999999994616,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T11:03:20.986Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.27369999999973516,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T11:03:20.987Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.06069999999999709,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T11:03:20.988Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5760000000009313,
+    "memoryDelta": 201528,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T11:03:20.989Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1841999999996915,
+    "memoryDelta": 24176,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T11:05:20.297Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.30639999999948486,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T11:05:20.299Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.3349999999991269,
+    "memoryDelta": 39680,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T11:05:20.300Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07070000000021537,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T11:05:20.300Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5619999999998981,
+    "memoryDelta": 201528,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T11:05:20.301Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.21390000000064902,
+    "memoryDelta": 21288,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T11:08:13.498Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.33799999999973807,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T11:08:13.501Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.2922000000016851,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T11:08:13.501Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07560000000012224,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T11:08:13.502Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5033999999996013,
+    "memoryDelta": 201528,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T11:08:13.503Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.17009999999936554,
+    "memoryDelta": 21288,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T11:09:26.209Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.24639999999999418,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T11:09:26.212Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.24940000000060536,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T11:09:26.212Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07939999999871361,
+    "memoryDelta": 127304,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T11:09:26.213Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.4690000000009604,
+    "memoryDelta": -156784,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T11:09:26.214Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.27559999999903084,
+    "memoryDelta": 275512,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T11:11:34.930Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.38110000000051514,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T11:11:34.961Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.2882000000008702,
+    "memoryDelta": -189576,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T11:11:34.962Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.06979999999930442,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T11:11:34.962Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.518500000000131,
+    "memoryDelta": -120,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T11:11:34.963Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.1856999999999971,
+    "memoryDelta": 310912,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T11:17:02.100Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.36459999999897263,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T11:17:02.103Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.3194000000003143,
+    "memoryDelta": 27016,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T11:17:02.104Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.16699999999946158,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T11:17:02.106Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.6633999999994558,
+    "memoryDelta": 201528,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T11:17:02.107Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.24279999999998836,
+    "memoryDelta": 27096,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-18T11:19:37.791Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.3953000000001339,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-18T11:19:37.794Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.3217000000004191,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-18T11:19:37.795Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07949999999982538,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-18T11:19:37.796Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.6661999999996624,
+    "memoryDelta": 198896,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-18T11:19:37.797Z"
+  },
+  {
+    "name": "workflow-validation",
+    "duration": 0.17970000000059372,
+    "memoryDelta": 30000,
+    "threshold": 100,
+    "passed": true,
+    "timestamp": "2025-11-19T05:50:22.664Z"
+  },
+  {
+    "name": "workflow-save",
+    "duration": 0.17849999999998545,
+    "memoryDelta": 27960,
+    "threshold": 200,
+    "passed": true,
+    "timestamp": "2025-11-19T05:50:22.665Z"
+  },
+  {
+    "name": "workflow-load",
+    "duration": 0.2047999999995227,
+    "memoryDelta": 32808,
+    "threshold": 300,
+    "passed": true,
+    "timestamp": "2025-11-19T05:50:22.666Z"
+  },
+  {
+    "name": "node-execution",
+    "duration": 0.07190000000082364,
+    "memoryDelta": 4536,
+    "threshold": 500,
+    "passed": true,
+    "timestamp": "2025-11-19T05:50:22.667Z"
+  },
+  {
+    "name": "database-query",
+    "duration": 0.5367999999998574,
+    "memoryDelta": 201552,
+    "threshold": 50,
+    "passed": true,
+    "timestamp": "2025-11-19T05:50:22.668Z"
   }
 ]

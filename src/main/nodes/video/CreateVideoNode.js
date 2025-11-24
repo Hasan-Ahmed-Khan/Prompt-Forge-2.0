@@ -5,6 +5,26 @@ class CreateVideoNode extends BaseNode {
   static category = 'image/video';
   static description = 'Create a video from images';
 
+  static INPUT_TYPES() {
+    return {
+      required: {
+        images: ['IMAGE'],
+        fps: ['FLOAT', { default: 30.0, min: 1.0, max: 120.0, step: 1.0 }]
+      },
+      optional: {
+        audio: ['AUDIO']
+      }
+    };
+  }
+
+  static get RETURN_TYPES() {
+    return ['VIDEO'];
+  }
+
+  static get CATEGORY() {
+    return 'image/video';
+  }
+
   static inputs = {
     images: { 
       type: 'IMAGE', 

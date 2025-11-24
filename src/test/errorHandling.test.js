@@ -216,14 +216,28 @@ describe('ErrorRecoveryService', () => {
   it('should limit retry attempts', async () => {
     const error = new NetworkError('Connection failed', 'https://api.example.com', 500);
     
-    // Attempt recovery multiple times
-    await recoveryService.attemptRecovery(error);
-    await recoveryService.attemptRecovery(error);
-    await recoveryService.attemptRecovery(error);
-    const result = await recoveryService.attemptRecovery(error);
+    // Mock the error handler to return no automatic strategies
+    const originalHandleError = recoveryService.errorHandler.handleError;
+    recoveryService.errorHandler.handleError = vi.fn().mockResolvedValue({
+      recovery: {
+        strategies: [],
+        recommendedStrategy: null
+      }
+    });
     
-    expect(result.success).toBe(false);
-    expect(result.requiresUserAction).toBe(true);
+    // Attempt recovery multiple times (should fail after max retries)
+    await recoveryService.attemptRecovery(error);
+    await recoveryService.attemptRecovery(error);
+    await recoveryService.attemptRecovery(error);
+    const result4 = await recoveryService.attemptRecovery(error);
+    
+    // After 3 attempts, the 4th should indicate max retries reached
+    expect(result4.success).toBe(false);
+    expect(result4.requiresUserAction).toBe(true);
+    expect(result4.message).toContain('Maximum recovery attempts');
+    
+    // Restore original
+    recoveryService.errorHandler.handleError = originalHandleError;
   });
 
   it('should reset attempts after successful recovery', async () => {
