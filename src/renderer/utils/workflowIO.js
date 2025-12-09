@@ -122,15 +122,29 @@ export function exportWorkflow(nodes, edges) {
 /**
  * Import workflow from ComfyUI-compatible JSON format
  * Supports both old format (nodes as object) and new format (nodes as array)
+ * Also handles wrapper format with id, revision, last_node_id, etc.
  */
 export function importWorkflow(workflow) {
   const nodes = [];
   const edges = [];
   const nodeIdMap = new Map(); // Map ComfyUI node IDs to ReactFlow node IDs
 
+  // Handle wrapper format (with id, revision, last_node_id, etc.)
+  // If workflow has these top-level fields, it's already in the correct format
+  // Otherwise, assume it's the old format where the entire object is the nodes
+  let workflowData = workflow;
+  
+  // Check if this is a wrapped workflow (has id, revision, nodes as properties)
+  if (workflow.id && workflow.nodes && Array.isArray(workflow.nodes)) {
+    workflowData = workflow;
+  } else if (!workflow.nodes && !workflow.links) {
+    // Old format: entire object is the nodes dictionary
+    workflowData = { nodes: workflow };
+  }
+
   // Normalize workflow format
-  let workflowNodes = workflow.nodes;
-  let workflowLinks = workflow.links || [];
+  let workflowNodes = workflowData.nodes;
+  let workflowLinks = workflowData.links || [];
   
   // Check if nodes is an array (new format) or object (old format)
   const isNewFormat = Array.isArray(workflowNodes);
@@ -140,11 +154,32 @@ export function importWorkflow(workflow) {
     workflowNodes.forEach((comfyNode, index) => {
       const nodeType = comfyNode.type;
       const comfyId = String(comfyNode.id);
-      const definition = nodeDefinitions[nodeType];
+      let definition = nodeDefinitions[nodeType];
 
+      // If node type is unknown, create a generic definition
       if (!definition) {
-        console.warn(`Unknown node type: ${nodeType}`);
-        return;
+        console.warn(`Unknown node type: ${nodeType}, creating generic definition`);
+        definition = {
+          name: nodeType,
+          category: 'unknown',
+          color: '#666',
+          inputs: (comfyNode.inputs || []).map((input, idx) => ({
+            id: `input-${idx}`,
+            name: input.name,
+            type: input.type,
+          })),
+          outputs: (comfyNode.outputs || []).map((output, idx) => ({
+            id: `output-${idx}`,
+            name: output.name,
+            type: output.type,
+          })),
+          properties: (comfyNode.widgets_values || []).map((value, idx) => ({
+            id: `prop-${idx}`,
+            name: `Property ${idx + 1}`,
+            type: typeof value === 'number' ? 'float' : 'string',
+            value: value,
+          })),
+        };
       }
 
       const reactFlowId = `${nodeType}-${Date.now()}-${comfyId}`;

@@ -1,0 +1,336 @@
+{
+  "metadata": {
+    "id": "9ae6082b-c7f4-433c-9971-7a8f65a3ea65",
+    "revision": 0,
+    "version": 0.4,
+    "created": "2024-12-03T00:00:00.000Z",
+    "name": "Z-Image Turbo Workflow"
+  },
+  "nodes": [
+    {
+      "id": "CLIPLoader-1733270400000-39",
+      "type": "custom",
+      "position": {
+        "x": 130.2638101844517,
+        "y": 435.2545050421948
+      },
+      "data": {
+        "label": "CLIPLoader",
+        "category": "loaders",
+        "color": "#4A90E2",
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output-0",
+            "name": "CLIP",
+            "type": "CLIP"
+          }
+        ],
+        "properties": [
+          {
+            "id": "ckpt_name",
+            "name": "Model",
+            "type": "select",
+            "value": "qwen_3_4b.safetensors",
+            "options": ["qwen_3_4b.safetensors"]
+          },
+          {
+            "id": "type",
+            "name": "Type",
+            "type": "select",
+            "value": "lumina2",
+            "options": ["lumina2", "default"]
+          },
+          {
+            "id": "mode",
+            "name": "Mode",
+            "type": "select",
+            "value": "default",
+            "options": ["default"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAELoader-1733270400000-40",
+      "type": "custom",
+      "position": {
+        "x": 130.2638101844517,
+        "y": 585.2545050421948
+      },
+      "data": {
+        "label": "VAELoader",
+        "category": "loaders",
+        "color": "#4A90E2",
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output-0",
+            "name": "VAE",
+            "type": "VAE"
+          }
+        ],
+        "properties": [
+          {
+            "id": "vae_name",
+            "name": "VAE",
+            "type": "select",
+            "value": "ae.safetensors",
+            "options": ["ae.safetensors"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "CLIPTextEncode-1733270400000-45",
+      "type": "custom",
+      "position": {
+        "x": 450.2638101844517,
+        "y": 305.2545050421948
+      },
+      "data": {
+        "label": "CLIPTextEncode",
+        "category": "conditioning",
+        "color": "#E24A90",
+        "inputs": [
+          {
+            "id": "input-0",
+            "name": "clip",
+            "type": "CLIP"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output-0",
+            "name": "CONDITIONING",
+            "type": "CONDITIONING"
+          }
+        ],
+        "properties": [
+          {
+            "id": "text",
+            "name": "Text",
+            "type": "multiline",
+            "value": "Latina female with thick wavy hair, harbor boats and pastel houses behind. Breezy seaside light, warm tones, cinematic close-up."
+          }
+        ]
+      }
+    },
+    {
+      "id": "UNETLoader-1733270400000-46",
+      "type": "custom",
+      "position": {
+        "x": 130.2638101844517,
+        "y": 305.2545050421948
+      },
+      "data": {
+        "label": "UNETLoader",
+        "category": "loaders",
+        "color": "#4A90E2",
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "output-0",
+            "name": "MODEL",
+            "type": "MODEL"
+          }
+        ],
+        "properties": [
+          {
+            "id": "unet_name",
+            "name": "UNET",
+            "type": "select",
+            "value": "z_image_turbo_bf16.safetensors",
+            "options": ["z_image_turbo_bf16.safetensors"]
+          },
+          {
+            "id": "weight_dtype",
+            "name": "Weight Type",
+            "type": "select",
+            "value": "default",
+            "options": ["default", "fp16", "bf16"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "KSampler-1733270400000-44",
+      "type": "custom",
+      "position": {
+        "x": 900.2638101844517,
+        "y": 375.2545050421948
+      },
+      "data": {
+        "label": "KSampler",
+        "category": "sampling",
+        "color": "#90E24A",
+        "inputs": [
+          {
+            "id": "input-0",
+            "name": "model",
+            "type": "MODEL"
+          },
+          {
+            "id": "input-1",
+            "name": "positive",
+            "type": "CONDITIONING"
+          },
+          {
+            "id": "input-2",
+            "name": "negative",
+            "type": "CONDITIONING"
+          },
+          {
+            "id": "input-3",
+            "name": "latent_image",
+            "type": "LATENT"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output-0",
+            "name": "LATENT",
+            "type": "LATENT"
+          }
+        ],
+        "properties": [
+          {
+            "id": "seed",
+            "name": "Seed",
+            "type": "seed",
+            "value": 481119356637814
+          },
+          {
+            "id": "control_after_generate",
+            "name": "Control After Generate",
+            "type": "select",
+            "value": "randomize",
+            "options": ["fixed", "randomize", "increment", "decrement"]
+          },
+          {
+            "id": "steps",
+            "name": "Steps",
+            "type": "int",
+            "value": 9,
+            "min": 1,
+            "max": 150
+          },
+          {
+            "id": "cfg",
+            "name": "CFG",
+            "type": "float",
+            "value": 1,
+            "min": 0,
+            "max": 20,
+            "step": 0.1
+          },
+          {
+            "id": "sampler_name",
+            "name": "Sampler",
+            "type": "select",
+            "value": "res_multistep",
+            "options": ["euler", "euler_ancestral", "heun", "dpm_2", "dpm_2_ancestral", "lms", "dpm_fast", "dpm_adaptive", "dpmpp_2s_ancestral", "dpmpp_sde", "dpmpp_2m", "ddim", "uni_pc", "res_multistep"]
+          },
+          {
+            "id": "scheduler",
+            "name": "Scheduler",
+            "type": "select",
+            "value": "simple",
+            "options": ["normal", "karras", "exponential", "simple"]
+          },
+          {
+            "id": "denoise",
+            "name": "Denoise",
+            "type": "float",
+            "value": 1,
+            "min": 0,
+            "max": 1,
+            "step": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "VAEDecode-1733270400000-43",
+      "type": "custom",
+      "position": {
+        "x": 1240,
+        "y": 170
+      },
+      "data": {
+        "label": "VAEDecode",
+        "category": "latent",
+        "color": "#E2904A",
+        "inputs": [
+          {
+            "id": "input-0",
+            "name": "samples",
+            "type": "LATENT"
+          },
+          {
+            "id": "input-1",
+            "name": "vae",
+            "type": "VAE"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "output-0",
+            "name": "IMAGE",
+            "type": "IMAGE"
+          }
+        ],
+        "properties": []
+      }
+    },
+    {
+      "id": "SaveImage-1733270400000-9",
+      "type": "custom",
+      "position": {
+        "x": 1240,
+        "y": 260
+      },
+      "data": {
+        "label": "SaveImage",
+        "category": "image",
+        "color": "#9B59B6",
+        "inputs": [
+          {
+            "id": "input-0",
+            "name": "images",
+            "type": "IMAGE"
+          }
+        ],
+        "outputs": [],
+        "properties": [
+          {
+            "id": "filename_prefix",
+            "name": "Filename Prefix",
+            "type": "string",
+            "value": "z-image"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-44",
+      "source": "CLIPLoader-1733270400000-39",
+      "sourceHandle": "output-0",
+      "target": "CLIPTextEncode-1733270400000-45",
+      "targetHandle": "input-0",
+      "type": "default",
+      "animated": false
+    },
+    {
+      "id": "edge-39",
+      "source": "VAELoader-1733270400000-40",
+      "sourceHandle": "output-0",
+      "target": "VAEDecode-1733270400000-43",
+      "targetHandle": "input-1",
+      "type": "default",
+      "animated": false
+    }
+  ]
+}

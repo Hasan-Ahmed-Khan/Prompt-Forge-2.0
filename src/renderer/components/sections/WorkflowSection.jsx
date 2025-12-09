@@ -14,6 +14,8 @@ function WorkflowSection() {
   const [executionResults, setExecutionResults] = useState(null);
   const [savedWorkflows, setSavedWorkflows] = useState([]);
   const [showWorkflowList, setShowWorkflowList] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [workflowName, setWorkflowName] = useState('');
 
   useEffect(() => {
     loadSavedWorkflows();
@@ -81,7 +83,7 @@ function WorkflowSection() {
     }
   };
 
-  const handleSaveWorkflow = async () => {
+  const handleSaveWorkflow = () => {
     if (!workflow) return;
 
     if (!window.electron?.invoke) {
@@ -89,15 +91,24 @@ function WorkflowSection() {
       return;
     }
 
-    const name = prompt('Enter workflow name:');
-    if (!name) return;
+    setWorkflowName('');
+    setShowSaveDialog(true);
+  };
+
+  const handleConfirmSave = async () => {
+    if (!workflowName.trim()) {
+      alert('Please enter a workflow name');
+      return;
+    }
 
     try {
       await window.electron.invoke('save-workflow', {
-        name,
+        name: workflowName.trim(),
         workflow,
       });
       await loadSavedWorkflows();
+      setShowSaveDialog(false);
+      setWorkflowName('');
       alert('Workflow saved successfully!');
     } catch (error) {
       console.error('Failed to save workflow:', error);
@@ -233,6 +244,38 @@ function WorkflowSection() {
           </button>
         </div>
       </div>
+
+      {/* Save Dialog */}
+      {showSaveDialog && (
+        <div className="workflow-dialog-overlay" onClick={() => setShowSaveDialog(false)}>
+          <div className="workflow-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="workflow-dialog-header">
+              <h3>Save Workflow</h3>
+              <button onClick={() => setShowSaveDialog(false)}>✕</button>
+            </div>
+            <div className="workflow-dialog-content">
+              <label htmlFor="workflow-name">Workflow Name:</label>
+              <input
+                id="workflow-name"
+                type="text"
+                value={workflowName}
+                onChange={(e) => setWorkflowName(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleConfirmSave()}
+                placeholder="Enter workflow name..."
+                autoFocus
+              />
+            </div>
+            <div className="workflow-dialog-actions">
+              <button onClick={() => setShowSaveDialog(false)} className="workflow-btn-secondary">
+                Cancel
+              </button>
+              <button onClick={handleConfirmSave} className="workflow-btn-primary">
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Workflow List Dropdown */}
       {showWorkflowList && (
