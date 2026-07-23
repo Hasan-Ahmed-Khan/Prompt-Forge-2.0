@@ -86,7 +86,7 @@
     "electron-builder": "^24.9.1",
     "electron-rebuild": "^3.2.9",
     "eslint": "^8.54.0",
-    "jsdom": "^27.0.0",
+    "jsdom": "^27.2.0",
     "postcss": "^8.4.32",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
