@@ -72,7 +72,7 @@
     "smart-buffer": "^4.2.0",
     "uuid": "^9.0.1",
     "ws": "^8.14.2",
-    "zustand": "^5.0.8"
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
